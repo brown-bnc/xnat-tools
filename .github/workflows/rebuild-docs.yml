@@ -1,43 +1,54 @@
-name: replace docs
+name: 📝 Rebuild Documentation
 on: [workflow_dispatch]
+
 jobs:
-  replace-docs:
+  rebuild-docs:
     runs-on: ubuntu-latest
-    name: "Rebuilds and publish the latest docs"
+    name: 📝 Rebuild Documentation
     steps:
-      - name: Check out
-        uses: actions/checkout@v2
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
       - name: Store VERSION
+        id: version
         run: |
-          echo "VERSION=$(cat pyproject.toml | grep version | head -1 | awk -F: '{ print $1 }'| sed 's/[\",]//g'| tr -d 'version = ')" >> $GITHUB_ENV
-      - name: Set up Python
-        uses: actions/setup-python@v4
+          echo "VERSION=$(cat pyproject.toml | grep version | head -1 | awk -F: '{ print $1 }'| sed 's/[\",]//g'| tr -d 'version = ')" >> $GITHUB_OUTPUT
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version-file: "pyproject.toml"
-      - name: Install uv
+
+      - name: ☀️ Setup UV
         uses: astral-sh/setup-uv@v5
-      - name: Install docs dependencies via uv
-        run: |
-          uv pip install .[docs]
-          uv pip install typer-cli
+
+      - name: 📥 Install docs dependencies
+        run: uv pip install .[docs]
         env:
           UV_SYSTEM_PYTHON: 1
-      - name: Set up mkdocs config
+
+      - name: 📥 Install typer-cli
+        run: uv pip install typer-cli
+        env:
+          UV_SYSTEM_PYTHON: 1
+
+      - name: 🛠️ Set up mkdocs config
+        run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
+        env:
+          VERSION: ${{ steps.version.outputs.version}}
+
+      - name: 🔄️ Sync Docs Versions
+        run: mkdocs-versioning sync
+
+      - name: 🧹 Clean Old Docs
         run: |
-          (envsubst 'v${VERSION}' < mkdocs-template.yml) > mkdocs.yml
-          cat mkdocs.yml
-      - name: Sync
-        run: |
-          git pull
-          mkdocs-versioning sync
-      - name: Clean docs site
-        run: |
-          rm -rf ./site/${{ env.VERSION }}
+          rm -rf ./site/${{ steps.version.outputs.version }}
           rm -rf ./site/.git/
-          ls -la
-      - name: Build
+
+      - name: 🏗️ Build Docs
         run: mkdocs build
-      - name: Deploy
+
+      - name: 🚀 Deploy Docs
         run: mkdocs-versioning -v deploy
