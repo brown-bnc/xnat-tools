@@ -1,82 +1,98 @@
-name: dev-docs
+name: 📝 Publish Dev Documentation
+# TODO: What exactly is this doing? When do we actually want it to run?
+# TODO: I think I want it to edit the CLI docs but NOT run the mkdocs sync?
+# TODO: The .md files should always be up to date, but the site only gets updated when main changes?
 on:
-  # TODO: What exactly is this doing? When do we actually want it to run?
   push:
     branches-ignore:
       - main
 
 jobs:
-  build:
-    name: Build and Deploy Documentation
+  dev-docs:
+    name: 📝 Publish Dev Documentation
     runs-on: ubuntu-latest
+    env:
+      VERSION: dev
     steps:
-      - name: Checkout Main
-        uses: actions/checkout@v4
-      - name: Check CLI files that changed
-        uses: dorny/paths-filter@v3.0.2
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+
+      - name: 🧃Filter Changed Files
+        uses: dorny/paths-filter@v4
         id: filter
         with:
+          # NOTE: ANy file that has changes since the previous run gets marked as updated
           base: ${{ github.ref }}
+          working-directory: "xnat_tools"
           filters: |
             xnat2bids:
-              - 'xnat_tools/xnat2bids.py'
+              - 'xnat2bids.py'
             dicom_export:
-              - 'xnat_tools/dicom_export.py'
+              - 'dicom_export.py'
             run_heudiconv:
-              - 'xnat_tools/run_heudiconv.py'
+              - 'run_heudiconv.py'
             bids_postprocess:
-              - 'xnat_tools/bids_postprocess.py'
-      - name: Set up Python
-        uses: actions/setup-python@v4
+              - 'bids_postprocess.py'
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v7
         with:
           python-version-file: "pyproject.toml"
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-      - name: Install docs dependencies via uv
-        run: |
-          uv pip install .[docs]
-          uv pip install typer-cli
+
+      - name: ☀️ Setup UV
+        uses: astral-sh/setup-uv@v7
+
+      - name: 📥 Install docs dependencies
+        run: uv pip install .[docs]
         env:
           UV_SYSTEM_PYTHON: 1
-      - name: Set up mkdocs config
-        run: |
-          export VERSION=dev
-          echo "Making docs for version $VERSION"
-          (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
-      - name: xnat2bids CLI docs
+
+      - name: 📥 Install typer-cli
+        run: uv pip install typer-cli
+        env:
+          UV_SYSTEM_PYTHON: 1
+
+      - name: 🛠️ Set up mkdocs config
+        run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
+
+      - name: ✍️ Update xnat2bids CLI docs
         if: steps.filter.outputs.xnat2bids == 'true'
         run: |
           typer xnat_tools/xnat2bids.py utils docs --name xnat2bids --output docs/xnat2bids.md
           sed -i -e 's|\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9]\{4\}\)-\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9][0-9]\)|current date - MM-DD-YYYY-HH-MM-SS|' docs/xnat2bids.md
-      - name: dicom_export CLI docs
+
+      - name: ✍️ Update dicom_export CLI docs
         if: steps.filter.outputs.dicom_export == 'true'
         run: |
           typer xnat_tools/dicom_export.py utils docs --name dicom_export --output docs/dicom_export.md
           sed -i -e 's|\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9]\{4\}\)-\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9][0-9]\)|current date - MM-DD-YYYY-HH-MM-SS|' docs/dicom_export.md
-      - name: run_heudiconv CLI docs
+
+      - name: ✍️ Update run_heudiconv CLI docs
         if: steps.filter.outputs.run_heudiconv == 'true'
         run: |
           typer xnat_tools/run_heudiconv.py utils docs --name run_heudiconv --output docs/run_heudiconv.md
           sed -i -e 's|\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9]\{4\}\)-\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9][0-9]\)|current date - MM-DD-YYYY-HH-MM-SS|' docs/run_heudiconv.md
-      - name: bids_postprocess CLI docs
+
+      - name: ✍️ Update bids_postprocess CLI docs
         if: steps.filter.outputs.bids_postprocess == 'true'
         run: |
           typer xnat_tools/bids_postprocess.py utils docs --name bids_postprocess --output docs/bids_postprocess.md
           sed -i -e 's|\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9]\{4\}\)-\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9][0-9]\)|current date - MM-DD-YYYY-HH-MM-SS|' docs/bids_postprocess.md
-      - name: Push to remote
+
+      # TODO: Theres got to be a better action for this
+      - name: ⬆️ Push to remote
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git diff --quiet && git diff --staged --quiet || git commit -am "docs: Update CLI docs"
           git push
-      - name: Sync
-        run: |
-          git pull
-          mkdocs-versioning sync
-          rm -rf ./site/dev/
-          rm -rf ./site/.git/
-      - name: Build
+
+      - name: 🔄️ Sync Docs Versions
+        run: mkdocs-versioning sync
+
+      - name: 🏗️ Build Docs
         run: mkdocs build
-      - name: Deploy
+
+      - name: 🚀 Deploy Docs
         run: mkdocs-versioning -v deploy
