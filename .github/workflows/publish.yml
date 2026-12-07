@@ -1,4 +1,4 @@
-name: publish
+name: 🚀 Publish Latest Releases
 on: [workflow_dispatch]
 
 permissions:
@@ -14,7 +14,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 🔖 Create bump and changelog
+      - name: 🔖 Version and Changelog Bump
         uses: commitizen-tools/commitizen-action@0.27.1
         id: cz
         with:
