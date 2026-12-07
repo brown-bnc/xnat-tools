@@ -3,13 +3,11 @@ on: [workflow_dispatch]
 
 jobs:
   rebuild-docs:
-    runs-on: ubuntu-latest
     name: 📝 Rebuild Documentation
+    runs-on: ubuntu-latest
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Store VERSION
         id: version
