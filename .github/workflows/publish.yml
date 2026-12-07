@@ -62,13 +62,12 @@ jobs:
           UV_SYSTEM_PYTHON: 1
 
       - name: 🛠️ Set up mkdocs config
-        run: (envsubst 'v${{ needs.release.outputs.version }}' < mkdocs-template.yml) > mkdocs.yml
+        run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
 
       - name: 🔄️ Sync Docs Versions
-        run: |
-          git pull
-          mkdocs-versioning sync
-          rm -rf ./site/.git/
+        run: mkdocs-versioning sync
 
       - name: 🏗️ Build Docs
         run: mkdocs build
