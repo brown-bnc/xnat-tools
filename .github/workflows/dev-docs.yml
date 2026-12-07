@@ -1,8 +1,10 @@
 name: dev-docs
 on:
+  # TODO: What exactly is this doing? When do we actually want it to run?
   push:
     branches-ignore:
       - main
+
 jobs:
   build:
     name: Build and Deploy Documentation

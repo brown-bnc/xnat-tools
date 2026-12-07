@@ -1,6 +1,9 @@
 name: 📝 Rebuild Documentation
 on: [workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   rebuild-docs:
     name: 📝 Rebuild Documentation
