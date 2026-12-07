@@ -13,7 +13,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 💾 Create bump and changelog [DRY RUN]
+      - name: 🔖 Create bump and changelog [DRY RUN]
         uses: commitizen-tools/commitizen-action@0.27.1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
