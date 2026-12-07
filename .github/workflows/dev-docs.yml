@@ -7,6 +7,9 @@ on:
     branches-ignore:
       - main
 
+permissions:
+  contents: write
+
 jobs:
   dev-docs:
     name: 📝 Publish Dev Documentation
@@ -17,22 +20,21 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 🧃Filter Changed Files
+      - name: 🧃 Filter Changed Files
         uses: dorny/paths-filter@v4
         id: filter
         with:
           # NOTE: ANy file that has changes since the previous run gets marked as updated
           base: ${{ github.ref }}
-          working-directory: "xnat_tools"
           filters: |
             xnat2bids:
-              - 'xnat2bids.py'
+              - 'xnat_tools/xnat2bids.py'
             dicom_export:
-              - 'dicom_export.py'
+              - 'xnat_tools/dicom_export.py'
             run_heudiconv:
-              - 'run_heudiconv.py'
+              - 'xnat_tools/run_heudiconv.py'
             bids_postprocess:
-              - 'bids_postprocess.py'
+              - 'xnat_tools/bids_postprocess.py'
 
       - name: 🐍 Setup Python
         uses: actions/setup-python@v7
@@ -79,14 +81,11 @@ jobs:
           typer xnat_tools/bids_postprocess.py utils docs --name bids_postprocess --output docs/bids_postprocess.md
           sed -i -e 's|\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9]\{4\}\)-\([0-9][0-9]\)-\([0-9][0-9]\)-\([0-9][0-9]\)|current date - MM-DD-YYYY-HH-MM-SS|' docs/bids_postprocess.md
 
-      # TODO: Theres got to be a better action for this
-      - name: ⬆️ Push to remote
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git diff --quiet && git diff --staged --quiet || git commit -am "docs: Update CLI docs"
-          git push
+      - name: ⬆️ Commit and Push
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "docs: Update CLI docs"
+          file_pattern: "docs/*.md"
 
       - name: 🔄️ Sync Docs Versions
         run: mkdocs-versioning sync
