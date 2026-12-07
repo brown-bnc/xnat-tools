@@ -37,6 +37,10 @@ jobs:
   documentation:
     name: 📝 Publish Documentation
     runs-on: ubuntu-latest
+    concurrency:
+      # NOTE: Ensures jobs that edit gh-pages never run in parallel
+      group: gh-pages
+      cancel-in-progress: false
     needs: release
     steps:
       - name: ⬇️ Checkout repo

@@ -8,6 +8,10 @@ jobs:
   rebuild-docs:
     name: 📝 Rebuild Documentation
     runs-on: ubuntu-latest
+    concurrency:
+      # NOTE: Ensures jobs that edit gh-pages never run in parallel
+      group: gh-pages
+      cancel-in-progress: false
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7

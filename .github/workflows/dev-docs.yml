@@ -14,6 +14,11 @@ jobs:
   dev-docs:
     name: 📝 Publish Dev Documentation
     runs-on: ubuntu-latest
+
+    concurrency:
+      # NOTE: Ensures jobs that edit gh-pages never run in parallel
+      group: gh-pages
+      cancel-in-progress: false
     env:
       VERSION: dev
     steps:
