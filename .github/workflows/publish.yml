@@ -80,6 +80,9 @@ jobs:
       - name: 🏗️ Build Docs
         run: mkdocs build
 
+      - name: 🤖 Set up Git user
+        uses: fregante/setup-git-user@v2
+
       - name: 🚀 Deploy Docs
         run: mkdocs-versioning -v deploy
 
