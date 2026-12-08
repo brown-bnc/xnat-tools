@@ -9,6 +9,7 @@ concurrency:
 
 jobs:
   pre-commit:
+    name: 🔍 run Pre-commit Hook
     runs-on: ubuntu-latest
     steps:
       - name: ⬇️ Checkout repo
@@ -23,7 +24,6 @@ jobs:
   cli-docs:
     name: ✍️ Update CLI Docs
     runs-on: ubuntu-latest
-    # NOTE: Can't push to branches on forks
     if: github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write
