@@ -54,19 +54,19 @@ jobs:
 
       - name: ✍️ Update xnat2bids CLI docs
         if: steps.filter.outputs.xnat2bids == 'true'
-        run: uv run typer xnat_tools/xnat2bids.py utils docs --name xnat2bids --output docs/xnat2bids.md
+        run: uv run python -m typer xnat_tools/xnat2bids.py utils docs --name xnat2bids --output docs/xnat2bids.md
 
       - name: ✍️ Update dicom_export CLI docs
         if: steps.filter.outputs.dicom_export == 'true'
-        run: uv run typer xnat_tools/dicom_export.py utils docs --name dicom_export --output docs/dicom_export.md
+        run: uv run python -m typer xnat_tools/dicom_export.py utils docs --name dicom_export --output docs/dicom_export.md
 
       - name: ✍️ Update run_heudiconv CLI docs
         if: steps.filter.outputs.run_heudiconv == 'true'
-        run: uv run typer xnat_tools/run_heudiconv.py utils docs --name run_heudiconv --output docs/run_heudiconv.md
+        run: uv run python -m typer xnat_tools/run_heudiconv.py utils docs --name run_heudiconv --output docs/run_heudiconv.md
 
       - name: ✍️ Update bids_postprocess CLI docs
         if: steps.filter.outputs.bids_postprocess == 'true'
-        run: uv run typer xnat_tools/bids_postprocess.py utils docs --name bids_postprocess --output docs/bids_postprocess.md
+        run: uv run python -m typer xnat_tools/bids_postprocess.py utils docs --name bids_postprocess --output docs/bids_postprocess.md
 
       - name: ⬆️ Commit and Push
         uses: stefanzweifel/git-auto-commit-action@v7
