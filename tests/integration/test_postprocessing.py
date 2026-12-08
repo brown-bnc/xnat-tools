@@ -227,7 +227,7 @@ def test_postprocessing(
         host=xnat_host,
         session="",
         includesess=[],
-        includesubj=[subject1],
+        includesubj=[subject_clean1],
         skipsubj=[],
         skipsess=[session_clean2],
         log_file="",
