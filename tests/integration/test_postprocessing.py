@@ -27,15 +27,15 @@ def test_postprocessing(
 
     # Define target sessions
     session_data1, session_data_clean1, session_suffix_path_prefixes1 = test_session
-    _, subject1, session1, session_suffix1 = session_data1
-    _, subject_clean1, _ = session_data_clean1
+    _, subject1, session1, _ = session_data1
+    _, subject_clean1, session_clean1 = session_data_clean1
     pi_path_prefix1, project_path_prefix1, subject_path_prefix1, session_suffix_path_prefix1 = (
         session_suffix_path_prefixes1
     )
     session_data2, session_data_clean2, session_suffix_path_prefixes2 = test_session2
     # NOTE: The project is the same between the two sessions so we only need to pull it out once
-    _, _, session2, session_suffix2 = session_data2
-    _, subject_clean2, _ = session_data_clean2
+    _, _, session2, _ = session_data2
+    _, subject_clean2, session_clean2 = session_data_clean2
     _, _, subject_path_prefix2, session_suffix_path_prefix2 = session_suffix_path_prefixes2
 
     # TODO: Is this fixed to the specific study? Does it need to be a part of the fixture?
@@ -195,7 +195,7 @@ def test_postprocessing(
         xnat_password,
         host=xnat_host,
         session="",
-        includesess=[session_suffix1],
+        includesess=[session_clean1],
         # TODO: Can I use the raw values here instead?
         # TODO: The two subjects here are the same, make sure the tests still pass
         # includesubj=[subject_clean1],
@@ -229,7 +229,7 @@ def test_postprocessing(
         includesess=[],
         includesubj=[subject1],
         skipsubj=[],
-        skipsess=[session_suffix2],
+        skipsess=[session_clean2],
         log_file="",
         verbose=0,
         overwrite=False,
