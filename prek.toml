@@ -29,11 +29,4 @@ hooks = [
   { id = "ruff-format" },
 ]
 
-# CLI documentation
-[[repos]]
-repo = "local"
-hooks = [
-  { id = "cli-docs", name = "Generate CLI docs", language = "script", entry = "scripts/cli-docs.sh", pass_filenames = false, files = '^xnat_tools/(xnat2bids|dicom_export|run_heudiconv|bids_postprocess)\.py$' },
-]
-
 # TODO?: Better type library? ty instead of mypy? pyrefly? What to do with typer?

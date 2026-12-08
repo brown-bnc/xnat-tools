@@ -2,8 +2,6 @@ name: 🔍 Pre-commit Checks
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,3 +19,57 @@ jobs:
 
       - name: 🔬 Run Prek
         uses: j178/prek-action@v3.1.1
+
+  cli-docs:
+    name: ✍️ Update CLI Docs
+    runs-on: ubuntu-latest
+    # NOTE: Can't push to branches on forks
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+        with:
+          # NOTE: Check out the PR branch itself (not the merge commit) so we can push to it
+          ref: ${{ github.head_ref }}
+
+      - name: 🧃 Filter Changed Files
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            xnat2bids:
+              - 'xnat_tools/xnat2bids.py'
+            dicom_export:
+              - 'xnat_tools/dicom_export.py'
+            run_heudiconv:
+              - 'xnat_tools/run_heudiconv.py'
+            bids_postprocess:
+              - 'xnat_tools/bids_postprocess.py'
+
+      - name: ☀️ Setup UV
+        uses: astral-sh/setup-uv@v7
+
+      - name: ✍️ Update xnat2bids CLI docs
+        if: steps.filter.outputs.xnat2bids == 'true'
+        run: uv run typer xnat_tools/xnat2bids.py utils docs --name xnat2bids --output docs/xnat2bids.md
+
+      - name: ✍️ Update dicom_export CLI docs
+        if: steps.filter.outputs.dicom_export == 'true'
+        run: uv run typer xnat_tools/dicom_export.py utils docs --name dicom_export --output docs/dicom_export.md
+
+      - name: ✍️ Update run_heudiconv CLI docs
+        if: steps.filter.outputs.run_heudiconv == 'true'
+        run: uv run typer xnat_tools/run_heudiconv.py utils docs --name run_heudiconv --output docs/run_heudiconv.md
+
+      - name: ✍️ Update bids_postprocess CLI docs
+        if: steps.filter.outputs.bids_postprocess == 'true'
+        run: uv run typer xnat_tools/bids_postprocess.py utils docs --name bids_postprocess --output docs/bids_postprocess.md
+
+      - name: ⬆️ Commit and Push
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "docs: Update CLI docs"
+          file_pattern: "docs/*.md"
