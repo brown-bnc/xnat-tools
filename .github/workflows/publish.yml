@@ -49,6 +49,7 @@ jobs:
         with:
           # NOTE: We need to checkout the newly created version
           ref: v${{ needs.release.outputs.version }}
+          fetch-depth: 0
 
       - name: 🐍 Setup Python
         uses: actions/setup-python@v7
