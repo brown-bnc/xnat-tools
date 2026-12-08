@@ -22,7 +22,7 @@ $ xnat2bids [OPTIONS] {session} {bids_root_dir}
 * `-f, --bidsmap-file <str>`: Bidsmap JSON file to correct sequence names
 * `-i, --includeseq <list[str]>`: Include this sequence only, this flag can specify multiple times
 * `-s, --skipseq <list[str]>`: Exclude this sequence, can be specified multiple times
-* `--log-id <str>`: ID or suffix to append to logfile. If empty, current date is used  [default: current date - MM-DD-YYYY-HH-MM-SS]
+* `--log-id <str>`: ID or suffix to append to logfile. If empty, current date is used  [default: (current date - MM-DD-YYYY-HH-MM-SS)]
 * `-v, --verbose`: Verbose level. This flag can be specified multiple times to increase verbosity  [default: 0]
 * `--overwrite`: Remove directories where prior results for this session/participant
 * `--cleanup`: Remove xnat-export folder and move logs to derivatives/xnat/logs
