@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: 🔖 Get package version
         id: version
@@ -53,6 +55,9 @@ jobs:
 
       - name: 🏗️ Build Docs
         run: mkdocs build
+
+      - name: 🤖 Set up Git user
+        uses: fregante/setup-git-user@v2
 
       - name: 🚀 Deploy Docs
         run: mkdocs-versioning -v deploy

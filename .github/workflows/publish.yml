@@ -49,6 +49,7 @@ jobs:
         with:
           # NOTE: We need to checkout the newly created version
           ref: v${{ needs.release.outputs.version }}
+          fetch-depth: 0
 
       - name: 🐍 Setup Python
         uses: actions/setup-python@v7
@@ -78,6 +79,9 @@ jobs:
 
       - name: 🏗️ Build Docs
         run: mkdocs build
+
+      - name: 🤖 Set up Git user
+        uses: fregante/setup-git-user@v2
 
       - name: 🚀 Deploy Docs
         run: mkdocs-versioning -v deploy
