@@ -78,6 +78,7 @@ def dicom_export(
     ),
     log_id: str = typer.Option(
         datetime.now().strftime("%m-%d-%Y-%H-%M-%S"),
+        show_default="current date - MM-DD-YYYY-HH-MM-SS",
         help="ID or suffix to append to logfile. If empty, current date is used",
     ),
     verbose: int = typer.Option(
