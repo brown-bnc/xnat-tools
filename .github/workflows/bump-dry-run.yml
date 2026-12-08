@@ -1,5 +1,6 @@
-name: bump-dry-run
+name: 🔖 Version and Changelog Bump [DRY RUN]
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -13,8 +14,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 💾 Create bump and changelog [DRY RUN]
+      - name: 🔖 Version and Changelog Bump [DRY RUN]
         uses: commitizen-tools/commitizen-action@0.27.1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           dry_run: true
+          changelog_increment_filename: dry-run.md
+
+      - name: 📝 Write Summary
+        run: cat dry-run.md >> "$GITHUB_STEP_SUMMARY"
