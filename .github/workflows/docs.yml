@@ -1,0 +1,56 @@
+name: 📝 Publish Documentation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build the documentation from
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  docs:
+    name: 📝 Publish Documentation
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      # NOTE: Ensures Pages deployments never run in parallel
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: 🛠️ Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: "pyproject.toml"
+
+      - name: ☀️ Setup UV
+        uses: astral-sh/setup-uv@v7
+
+      - name: 🏗️ Build Docs
+        run: uv run --extra docs zensical build --clean
+
+      - name: 📦 Upload Docs
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: 🚀 Deploy Docs
+        id: deployment
+        uses: actions/deploy-pages@v5

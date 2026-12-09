@@ -37,54 +37,15 @@ jobs:
 
   documentation:
     name: 📝 Publish Documentation
-    runs-on: ubuntu-latest
-    concurrency:
-      # NOTE: Ensures jobs that edit gh-pages never run in parallel
-      group: gh-pages
-      cancel-in-progress: false
     needs: release
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-        with:
-          # NOTE: We need to checkout the newly created version
-          ref: v${{ needs.release.outputs.version }}
-          fetch-depth: 0
-
-      - name: 🐍 Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version-file: "pyproject.toml"
-
-      - name: ☀️ Setup UV
-        uses: astral-sh/setup-uv@v7
-
-      - name: 📥 Install docs dependencies
-        run: uv pip install .[docs]
-        env:
-          UV_SYSTEM_PYTHON: 1
-
-      - name: 📥 Install typer-cli
-        run: uv pip install typer-cli
-        env:
-          UV_SYSTEM_PYTHON: 1
-
-      - name: 🛠️ Set up mkdocs config
-        run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-
-      - name: 🔄️ Sync Docs Versions
-        run: mkdocs-versioning sync
-
-      - name: 🏗️ Build Docs
-        run: mkdocs build
-
-      - name: 🤖 Set up Git user
-        uses: fregante/setup-git-user@v2
-
-      - name: 🚀 Deploy Docs
-        run: mkdocs-versioning -v deploy
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml
+    with:
+      # NOTE: We need to build the newly created version
+      ref: v${{ needs.release.outputs.version }}
 
   docker:
     name: 🐳 Publish Docker Image
