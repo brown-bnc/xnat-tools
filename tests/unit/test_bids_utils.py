@@ -9,7 +9,7 @@ from xnat_tools.bids_utils import (
     add_rec_refaced_entity,
     bidsify_dicom_headers,
     bidsmap_scans,
-    check_fmap_acquistion_tags,
+    check_fmap_acquisition_tags,
     handle_scanner_exceptions,
     path_string_preprocess,
     scan_contains_dicom,
@@ -396,7 +396,7 @@ def test_scan_contains_dicom_missing_requested_label(fake_host):
     assert scan_contains_dicom(connection, fake_host, session, scanid, "DICOM") is False
 
 
-def test_check_fmap_acquistion_tags():
+def test_check_fmap_acquisition_tags():
     matching_fieldmaps = [
         "sub-005_ses-01_acq-boldGRE_magnitude1.",
         "sub-005_ses-01_acq-boldGRE_magnitude2",
@@ -407,5 +407,5 @@ def test_check_fmap_acquistion_tags():
         "sub-005_ses-01_acq-boldGRE_magnitude2",
         "sub-005_ses-01_acq-diffSE_dir-ap_epi",
     ]
-    assert check_fmap_acquistion_tags(matching_fieldmaps) is True
-    assert check_fmap_acquistion_tags(differing_fieldmaps) is False
+    assert check_fmap_acquisition_tags(matching_fieldmaps) is True
+    assert check_fmap_acquisition_tags(differing_fieldmaps) is False

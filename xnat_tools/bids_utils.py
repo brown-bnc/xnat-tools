@@ -101,10 +101,9 @@ def build_sessions_list(bids_dir, subj, session="", sess_list=None):
     subj_path = f"{bids_dir}/sub-{subj}"
     subj_sub_dirs = os.listdir(subj_path)
 
-    # If a session is provided, only process that session.
-    # If the includesess list is not empty, cocatenate all session
-    # suffixes with "ses-" prefix for the file path.
-    # Otherwise, include all sessions for this subject
+    # If a session is provided, only process that session. If the includesess list is not empty,
+    # concatenate all session suffixes with "ses-" prefix for the file path. Otherwise, include
+    # all sessions for this subject
     if session != "":
         sessions = ["ses-" + session]
     elif sess_list is not None:
@@ -133,6 +132,7 @@ def ensure_json_field(json_path, field, default):
         log_info(f"Error processing {json_path}: {e}")
 
 
+# TODO: sub_list is missing its type
 def append_phase_units_field(bids_dir, sub_list=None, session="", sess_list=None):
     for subj in sub_list:
         # makes list of the sessions to process
@@ -154,14 +154,14 @@ def append_phase_units_field(bids_dir, sub_list=None, session="", sess_list=None
                 ]
 
                 for path in json_files:
-                    # Phase images must have units "rad" or "arbitrary"
-                    # (defaulting to "arbitrary" here)
+                    # Phase images must have units "rad" or "arbitrary" (defaults to "arbitrary")
                     ensure_json_field(path, "Units", "arbitrary")
 
 
 def remove_func_acquisition_duration_field(bids_dir, sub_list=None, session="", sess_list=None):
     """Remove AcquisitionDuration from func jsons if RepetitionTime is defined"""
 
+    # TODO: sub_list is missing its type
     for subj in sub_list:
         # makes list of the json files to edit
 
@@ -217,7 +217,7 @@ def correct_for_bids_schema_validator(bids_dir, sub_list=None, session="", sess_
     append_phase_units_field(bids_dir, sub_list, session, sess_list)
 
 
-# Extract aquisition token from filename
+# Extract acquisition token from filename
 def get_acquisition_tag(bids_tokens: list):
     for token in bids_tokens:
         if token.__contains__("acq"):
@@ -235,14 +235,11 @@ def log_info(msg):
 
 # Insert IntendedFor attribute into json fieldmap file.
 def insert_intendedfor_scans(fmap: str, nii_files: list, overwrite: bool):
-    # Open the json files ('r' for read only) as a dictionary
-    # Adds the Intended for key if IntendeFor does not exist
-    # as a property. Then, add the func files to the key value
-    #
-    # The f.close is a duplication.
-    # f can only be used inside the with "loop"
-    # we open the file again to write only and
-    # dump the dictionary to the files
+    # Open the json files ('r' for read only) as a dictionary Adds the Intended for key if
+    # IntendedFor does not exist as a property. Then, add the func files to the key value.
+
+    # The f.close is a duplication. f can only be used inside the with "loop" we open the file again
+    # to write only and dump the dictionary to the files
     os.chmod(fmap, 0o664)
     with open(fmap, "r") as rf:
         _logger.info(f"Processing file {rf.name}")
@@ -257,24 +254,22 @@ def insert_intendedfor_scans(fmap: str, nii_files: list, overwrite: bool):
 
 
 def process_fmap_json_files(fmap_files: list, nii_files: list, overwrite: bool):
-    # Validates matching acquisition tags before adding
-    # to field map's IntendedFor attribute. If there exists
-    # multiplate scans with varying acquisition tags, log
-    # a warning for the user and stop file processing.
+    # Validates matching acquisition tags before adding to field map's IntendedFor attribute.
+    # If there exists multiple scans with varying acquisition tags, log a warning for the user
+    # and stop file processing.
     if len(fmap_files):
-        if check_fmap_acquistion_tags(fmap_files):
+        if check_fmap_acquisition_tags(fmap_files):
             for fmap in fmap_files:
                 insert_intendedfor_scans(fmap, nii_files, overwrite)
 
 
 # Verify all acquisition tags of a given list match.
-# TODO: Fix misspelled word
-def check_fmap_acquistion_tags(fieldmaps: list):
+def check_fmap_acquisition_tags(fieldmaps: list):
     for fmap in fieldmaps:
         acq_tag = get_acquisition_tag(fieldmaps[0].split("_"))
         if acq_tag != get_acquisition_tag(fmap.split("_")):
             _logger.warning(
-                "Multiple Field Maps With Diferring Acquisition Tags."
+                "Multiple Field Maps With Differing Acquisition Tags."
                 "Resolve FMAP IntendedFor Ambiguities."
             )
 
@@ -472,12 +467,13 @@ def add_magphase_part_entity(allscans, filename, series_description):
     # look for any duplicated series descriptions with exactly two duplicates
     duplicates = [item for item in set(scannames) if scannames.count(item) == 2]
 
-    # append _part-mag or part-phase if the image type field in the DICOM indicates
-    # that datatype
+    # append _part-mag or part-phase if the image type field in the DICOM indicates that datatype
     if series_description in duplicates:
         dup_dataset = pydicom.dcmread(filename)
+        # TODO: data_element doesn't include the .value in its type
         if "P" in dup_dataset.data_element("ImageType").value:
             series_description = series_description + "_part-phase"
+        # TODO: data_element doesn't include the .value in its type
         elif "M" in dup_dataset.data_element("ImageType").value:
             series_description = series_description + "_part-mag"
 
@@ -489,6 +485,7 @@ def bidsify_dicom_headers(filename, series_description):
 
     dataset = pydicom.dcmread(filename)
 
+    # TODO: data_element doesn't include the .value in its type
     protocol_header = dataset.data_element("ProtocolName").value
     seriesdesc_header = dataset.data_element("SeriesDescription").value
     if protocol_header != series_description:
@@ -501,9 +498,11 @@ def bidsify_dicom_headers(filename, series_description):
         # within series_description. To avoid redundant derivative tagging
         # for SBRef, skip assigning series_description to DICOM ProtocolName.
         if series_description.__contains__("SBRef"):
+            # TODO: data_element doesn't include the .value in its type
             dataset.data_element("ProtocolName").value = series_description.replace("_SBRef", "")
             dataset.data_element("SeriesDescription").value = series_description
         else:
+            # TODO: data_element doesn't include the .value in its type
             dataset.data_element("ProtocolName").value = series_description
             dataset.data_element("SeriesDescription").value = series_description
 
