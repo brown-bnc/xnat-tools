@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, List, Literal
+from typing import Annotated, Literal, list
 
 import typer
 
@@ -34,13 +34,13 @@ def xnat2bids(
     bidsmap_file: str = typer.Option(
         "", "-f", "--bidsmap-file", help="Bidsmap JSON file to correct sequence names"
     ),
-    includeseq: List[str] = typer.Option(
+    includeseq: list[str] = typer.Option(
         [],
         "-i",
         "--includeseq",
         help="Include this sequence only, this flag can specify multiple times",
     ),
-    skipseq: List[str] = typer.Option(
+    skipseq: list[str] = typer.Option(
         [],
         "-s",
         "--skipseq",

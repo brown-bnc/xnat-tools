@@ -8,6 +8,7 @@ import tarfile
 import warnings
 from collections import defaultdict
 from pathlib import Path
+from typing import list
 
 import pydicom
 from heudiconv.bids import add_rows_to_scans_keys_file, get_formatted_scans_key_row
@@ -17,6 +18,11 @@ from mne_bids import BIDSPath, write_raw_bids
 from xnat_tools.xnat_utils import download, get
 
 _logger = logging.getLogger(__name__)
+
+# TODO: Add typer types to the utility functions
+# TODO: Prefer Path for directory/file paths
+
+# TODO: Add docstrings to the utility functions
 
 
 def insert_intended_for_fmap(
@@ -97,7 +103,7 @@ def insert_intended_for_fmap(
                     process_fmap_json_files(diff_fmap_files, nii_dwi_files, overwrite)
 
 
-def build_sessions_list(bids_dir, subj, session="", sess_list=None):
+def build_sessions_list(bids_dir: str, subj: str, session: str, sess_list: list[str]):
     subj_path = f"{bids_dir}/sub-{subj}"
     subj_sub_dirs = os.listdir(subj_path)
 
@@ -132,8 +138,9 @@ def ensure_json_field(json_path, field, default):
         log_info(f"Error processing {json_path}: {e}")
 
 
-# TODO: sub_list is missing its type
-def append_phase_units_field(bids_dir, sub_list=None, session="", sess_list=None):
+def append_phase_units_field(
+    bids_dir: str, sub_list: list[str], session: str, sess_list: list[str]
+):
     for subj in sub_list:
         # makes list of the sessions to process
         sessions = build_sessions_list(bids_dir, subj, session, sess_list)
@@ -158,13 +165,13 @@ def append_phase_units_field(bids_dir, sub_list=None, session="", sess_list=None
                     ensure_json_field(path, "Units", "arbitrary")
 
 
-def remove_func_acquisition_duration_field(bids_dir, sub_list=None, session="", sess_list=None):
+def remove_func_acquisition_duration_field(
+    bids_dir: str, sub_list: list[str], session: str, sess_list: list[str]
+):
     """Remove AcquisitionDuration from func jsons if RepetitionTime is defined"""
 
-    # TODO: sub_list is missing its type
     for subj in sub_list:
         # makes list of the json files to edit
-
         sessions = build_sessions_list(bids_dir, subj, session, sess_list)
 
         _logger.info(f"List of sessions sub-directories {sessions}")
@@ -209,7 +216,12 @@ def remove_func_acquisition_duration_field(bids_dir, sub_list=None, session="", 
                     rj.close()
 
 
-def correct_for_bids_schema_validator(bids_dir, sub_list=None, session="", sess_list=None):
+def correct_for_bids_schema_validator(
+    bids_dir: str,
+    sub_list: list[str] | None = None,
+    session: str | None = None,
+    sess_list: list[str] | None = None,
+):
     if sub_list is None:
         sub_list = [x.removeprefix("sub-") for x in os.listdir(bids_dir) if x.startswith("sub-")]
 
@@ -287,7 +299,7 @@ def path_string_preprocess(proj: str, subj: str, sess: str):
     return proj, subj, sess
 
 
-def prepare_path_prefixes(project, subject, session):
+def prepare_path_prefixes(project: str, subject: str, session: str):
     # get PI from project name
     pi_prefix = project.split("_")[0]
 
@@ -408,7 +420,7 @@ def bidsmap_scans(scans, bidsmap=None):
     return desired_scans
 
 
-def handle_scanner_exceptions(match):
+def handle_scanner_exceptions(match: str) -> str:
     # T1W and T2W need to be upper case
     match = match.replace("t1w", "T1w")
     match = match.replace("t2w", "T2w")
