@@ -29,4 +29,15 @@ hooks = [
   { id = "ruff-format" },
 ]
 
-# TODO?: Better type library? ty instead of mypy? pyrefly? What to do with typer?
+# Regenerate CLI docs when a CLI entrypoint changes
+[[repos]]
+repo = "local"
+[[repos.hooks]]
+id = "cli-docs"
+name = "Generate CLI docs"
+language = "system"
+pass_filenames = false
+files = "^xnat_tools/(xnat2bids|dicom_export|run_heudiconv|bids_postprocess)\\.py$"
+# NOTE: Runs typer for the scripts and updates their corresponding CLI documentation
+# TODO: Better type library? ty?  What to do with typer?
+entry = "sh -c 'for t in xnat2bids dicom_export run_heudiconv bids_postprocess; do uv run python -m typer xnat_tools/$t.py utils docs --name $t --output docs/$t.md; done'"
