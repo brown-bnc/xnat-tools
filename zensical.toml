@@ -1,0 +1,69 @@
+# TODO: The documentation still references MkDocs and needs a follow-up update:
+#   - docs/code_standards.md, "Documentation" section: mkdocs-versioning, rendering
+#     mkdocs.yml from a template, `mkdocs build/serve`, `mkdocs-versioning deploy`,
+#     and the gh-deploy URL warning.
+#   - docs/version_selection.md is orphaned (versioned docs were dropped in the
+#     move to Zensical).
+
+[project]
+site_name = "XNAT Tools"
+site_description = "Documentation for the xnat-tools model"
+site_url = "https://brown-bnc.github.io/xnat-tools"
+repo_name = "brown-bnc/xnat-tools"
+repo_url = "https://github.com/brown-bnc/xnat-tools"
+edit_uri = ""
+nav = [
+  { "Getting Started" = [
+    { "Overview" = "index.md" },
+    { "Installation" = "installation.md" },
+  ] },
+  { "Usage" = [
+    { "Overview" = "usage_overview.md" },
+    { "xnat2bids" = "xnat2bids.md" },
+    { "xnat-dicom-export" = "dicom_export.md" },
+    { "xnat-heudiconv" = "run_heudiconv.md" },
+    { "bids-postprocess" = "bids_postprocess.md" },
+  ] },
+  { "Development" = [
+    { "Setting Up" = "dev_setup.md" },
+    { "Code standards" = "code_standards.md" },
+  ] },
+]
+
+[project.theme]
+variant = "classic"
+features = [
+  "navigation.expand",
+  "navigation.instant",
+  "navigation.tabs",
+]
+
+[project.theme.palette]
+primary = "pink"
+
+[project.theme.icon]
+repo = "fontawesome/brands/github-alt"
+
+[project.extra]
+social = [
+  { icon = "fontawesome/brands/github-alt", link = "https://github.com/brown-bnc/xnat-tools" },
+]
+
+# NOTE: Bumped on release by commitizen (see `version_files` in pyproject.toml)
+[project.extra.mdvars]
+version = "2.3.2"
+
+[project.plugins.markdownextradata]
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.superfences = {}

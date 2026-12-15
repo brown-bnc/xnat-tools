@@ -43,12 +43,7 @@ dev = [
 ]
 
 docs = [
-    # TODO #197: Switch documentation library
-    "mkdocs>=1.5,<2",
-    "mkdocs-material>=9,<10",
-    "mkdocstrings[python]>=0.23,<1",
-    "mkdocs-versioning>=0.4,<1",
-    "mkdocs-markdownextradata-plugin>=0.2,<1"
+    "zensical>=0.1,<1",
 ]
 
 [tool.setuptools]
@@ -59,7 +54,8 @@ version = "2.3.2"
 tag_format = "v$version"
 version_files = [
     "pyproject.toml:version",
-    "xnat_tools/__init__.py"
+    "xnat_tools/__init__.py",
+    "zensical.toml:version"
 ]
 
 [tool.ruff]
