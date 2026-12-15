@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Literal, list
+from typing import Annotated, Literal
 
 import typer
 

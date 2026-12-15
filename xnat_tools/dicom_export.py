@@ -15,7 +15,7 @@ import logging
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated, Literal, list
+from typing import Annotated, Literal
 
 import typer
 
