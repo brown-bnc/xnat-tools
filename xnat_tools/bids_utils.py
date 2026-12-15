@@ -8,7 +8,6 @@ import tarfile
 import warnings
 from collections import defaultdict
 from pathlib import Path
-from typing import list
 
 import pydicom
 from heudiconv.bids import add_rows_to_scans_keys_file, get_formatted_scans_key_row
@@ -103,14 +102,16 @@ def insert_intended_for_fmap(
                     process_fmap_json_files(diff_fmap_files, nii_dwi_files, overwrite)
 
 
-def build_sessions_list(bids_dir: str, subj: str, session: str, sess_list: list[str]):
+def build_sessions_list(
+    bids_dir: str, subj: str, session: str | None = None, sess_list: list[str] | None = None
+):
     subj_path = f"{bids_dir}/sub-{subj}"
     subj_sub_dirs = os.listdir(subj_path)
 
     # If a session is provided, only process that session. If the includesess list is not empty,
     # concatenate all session suffixes with "ses-" prefix for the file path. Otherwise, include
     # all sessions for this subject
-    if session != "":
+    if session is not None:
         sessions = ["ses-" + session]
     elif sess_list is not None:
         sessions = ["ses-" + x for x in sess_list]
@@ -139,8 +140,14 @@ def ensure_json_field(json_path, field, default):
 
 
 def append_phase_units_field(
-    bids_dir: str, sub_list: list[str], session: str, sess_list: list[str]
+    bids_dir: str,
+    sub_list: list[str] | None = None,
+    session: str | None = None,
+    sess_list: list[str] | None = None,
 ):
+    if not sub_list:
+        return
+
     for subj in sub_list:
         # makes list of the sessions to process
         sessions = build_sessions_list(bids_dir, subj, session, sess_list)
@@ -166,9 +173,15 @@ def append_phase_units_field(
 
 
 def remove_func_acquisition_duration_field(
-    bids_dir: str, sub_list: list[str], session: str, sess_list: list[str]
+    bids_dir: str,
+    sub_list: list[str] | None = None,
+    session: str | None = None,
+    sess_list: list[str] | None = None,
 ):
     """Remove AcquisitionDuration from func jsons if RepetitionTime is defined"""
+
+    if not sub_list:
+        return
 
     for subj in sub_list:
         # makes list of the json files to edit
@@ -648,7 +661,13 @@ def validate_frame_counts(bids_session_dir: str) -> None:
 
                     # Frame count validation only applies to enhanced DICOMs with
                     # per-frame functional group information.
-                    if not hasattr(first_dicom, "PerFrameFunctionalGroupsSequence"):
+                    # if not hasattr(first_dicom, "PerFrameFunctionalGroupsSequence"):
+                    #     _logger.debug(
+                    #         f"Skipping frame count validation for {sequence_dir.name}: "
+                    #         "no PerFrameFunctionalGroupsSequence"
+                    #     )
+                    #     continue
+                    if "PerFrameFunctionalGroupsSequence" not in first_dicom:
                         _logger.debug(
                             f"Skipping frame count validation for {sequence_dir.name}: "
                             "no PerFrameFunctionalGroupsSequence"
@@ -812,7 +831,7 @@ def assign_bids_name(
 
             # Download DICOMs
             _logger.info("Downloading files")
-            dicomFileList = list(dicomFileDict.items())
+            dicomFileList = list(dicomFileDict.items()) if dicomFileDict else []
             (name, pathDict) = dicomFileList[0]
             download(connection, name, pathDict)
 
