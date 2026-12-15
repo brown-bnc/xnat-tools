@@ -26,7 +26,7 @@ def insert_intended_for_fmap(
     sess_list=[],
     overwrite=False,
 ):
-    """Insert the IntendedFor field to JSON sidecart for fieldmap data"""
+    """Insert the IntendedFor field to JSON sidecarfor fieldmap data"""
 
     for subj in sub_list:
         # makes list of the json files to edit
@@ -454,29 +454,31 @@ def add_rec_refaced_entity(series_description: str, resource_label: str) -> str:
     return "_".join(tokens)
 
 
-def add_magphase_part_entity(allscans, filename, series_description):
+def add_magphase_part_entity(all_scans, filename, series_description):
     # heudiconv/reproin do this automatically if magnitude and phase
     # data are included in a single series, but we have to do it manually
     # if the scanner exports them in separate series
 
     # find all scan names, excluding any fieldmaps
-    scannames = []
-    for s in allscans:
+    scan_names = []
+    for s in all_scans:
         if "fmap_" not in s[1]:
-            scannames.append(s[1])
+            scan_names.append(s[1])
     # look for any duplicated series descriptions with exactly two duplicates
-    duplicates = [item for item in set(scannames) if scannames.count(item) == 2]
+    duplicates = [item for item in set(scan_names) if scan_names.count(item) == 2]
 
     # append _part-mag or part-phase if the image type field in the DICOM indicates that datatype
     if series_description in duplicates:
         dup_dataset = pydicom.dcmread(filename)
-        # TODO: data_element doesn't include the .value in its type
-        if "P" in dup_dataset.data_element("ImageType").value:
-            series_description = series_description + "_part-phase"
-        # TODO: data_element doesn't include the .value in its type
-        elif "M" in dup_dataset.data_element("ImageType").value:
-            series_description = series_description + "_part-mag"
+        image_type = dup_dataset.ImageType
 
+        if image_type is not None:
+            if "P" in image_type:
+                series_description = series_description + "_part-phase"
+            elif "M" in image_type:
+                series_description = series_description + "_part-mag"
+        else:
+            _logger.warning("ImageType is missing in dataset")
     return series_description
 
 
@@ -485,9 +487,8 @@ def bidsify_dicom_headers(filename, series_description):
 
     dataset = pydicom.dcmread(filename)
 
-    # TODO: data_element doesn't include the .value in its type
-    protocol_header = dataset.data_element("ProtocolName").value
-    seriesdesc_header = dataset.data_element("SeriesDescription").value
+    protocol_header = dataset.ProtocolName
+    seriesdesc_header = dataset.SeriesDescription
     if protocol_header != series_description:
         warnings.warn(
             f"Changed DICOM HEADER[ProtocolName and SeriesDescription]: \
@@ -498,13 +499,11 @@ def bidsify_dicom_headers(filename, series_description):
         # within series_description. To avoid redundant derivative tagging
         # for SBRef, skip assigning series_description to DICOM ProtocolName.
         if series_description.__contains__("SBRef"):
-            # TODO: data_element doesn't include the .value in its type
-            dataset.data_element("ProtocolName").value = series_description.replace("_SBRef", "")
-            dataset.data_element("SeriesDescription").value = series_description
+            dataset.ProtocolName = series_description.replace("_SBRef", "")
+            dataset.SeriesDescription = series_description
         else:
-            # TODO: data_element doesn't include the .value in its type
-            dataset.data_element("ProtocolName").value = series_description
-            dataset.data_element("SeriesDescription").value = series_description
+            dataset.ProtocolName = series_description
+            dataset.SeriesDescription = series_description
 
         dataset.save_as(filename)
 
@@ -674,8 +673,8 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                         dicom_files[i] for i, n in enumerate(volume_temporal_idx) if n in bad_vols
                     ]
 
-                    for dcmfile in dicoms_to_drop:
-                        partial_file_path = os.path.join(bids_scan_dir, dcmfile)
+                    for dcm_file in dicoms_to_drop:
+                        partial_file_path = os.path.join(bids_scan_dir, dcm_file)
 
                         if os.path.exists(partial_file_path):
                             _logger.info(

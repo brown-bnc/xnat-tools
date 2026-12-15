@@ -58,11 +58,11 @@ def test_xnat2bids(xnat_user, xnat_password, xnat_bids_root, demodat_session):
             idx = series_idx(f)
             assert str(idx) not in skipseq
             if series_desc.__contains__("SBRef"):
-                assert dataset["ProtocolName"].value == series_desc.replace("_SBRef", "")
-                assert dataset["SeriesDescription"].value == series_desc
+                assert dataset.ProtocolName == series_desc.replace("_SBRef", "")
+                assert dataset.SeriesDescription == series_desc
             else:
-                assert dataset["ProtocolName"].value == series_desc
-                assert dataset["SeriesDescription"].value == series_desc
+                assert dataset.ProtocolName == series_desc
+                assert dataset.SeriesDescription == series_desc
 
     bids_dir = glob.glob(f"{xnat_bids_root}/*/study-*/bids")[0]
 
@@ -136,11 +136,11 @@ def test_xnat2bids_export_only(xnat_user, xnat_password, xnat_bids_root, demodat
             idx = series_idx(f)
             assert str(idx) not in skipseq
             if series_desc.__contains__("SBRef"):
-                assert dataset["ProtocolName"].value == series_desc.replace("_SBRef", "")
-                assert dataset["SeriesDescription"].value == series_desc
+                assert dataset.ProtocolName == series_desc.replace("_SBRef", "")
+                assert dataset.SeriesDescription == series_desc
             else:
-                assert dataset["ProtocolName"].value == series_desc
-                assert dataset["SeriesDescription"].value == series_desc
+                assert dataset.ProtocolName == series_desc
+                assert dataset.SeriesDescription == series_desc
 
 
 def test_xnat2bids_skip_export(xnat_user, xnat_password, xnat_bids_root, demodat_session):
@@ -278,6 +278,6 @@ def test_xnat2bids_correct_dicom_header(xnat_user, xnat_password, xnat_bids_root
         for f in os.listdir(d):
             dataset = pydicom.dcmread(os.path.join(d, f))
             # first test if we successfully changed the Patient ID to "Anonymous"
-            assert dataset["PatientID"].value == "Anonymous"
+            assert dataset.PatientID == "Anonymous"
             # then test that we did not change the Study Date to an invalid date
-            assert dataset["StudyDate"].value != "20240435"
+            assert dataset.StudyDate is not None and dataset.StudyDate != "20240435"
