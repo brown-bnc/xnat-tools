@@ -137,60 +137,31 @@ def test_add_rec_refaced_entity_already_rec():
 
 
 def test_bidsify_dicom_headers_with_protocol_name(mocker):
-    """Test bidsify_dicom_headers with ProtocolName match"""
+    """Headers are left untouched and not saved when ProtocolName already matches"""
     series_description = "foo"
 
-    dataset = mocker.MagicMock()
-    dataset.__contains__.return_value = True
-    dataset.data_element.return_value = mocker.Mock(value=series_description)
-
-    dcmread = mocker.patch("pydicom.dcmread")
-    dcmread.return_value = dataset
+    dataset = mocker.MagicMock(ProtocolName=series_description, SeriesDescription="quux")
+    mocker.patch("pydicom.dcmread", return_value=dataset)
 
     bidsify_dicom_headers("filename", series_description)
 
-    dataset.data_element.assert_has_calls(
-        [
-            mocker.call("ProtocolName"),
-            mocker.call("SeriesDescription"),
-        ]
-    )
+    assert dataset.ProtocolName == series_description
+    assert dataset.SeriesDescription == "quux"
+    dataset.save_as.assert_not_called()
 
 
 def test_bidsify_dicom_headers_with_protocol_name_mismatch(mocker):
-    """Test bidsify_dicom_headers with ProtocolName mismatch"""
+    """ProtocolName and SeriesDescription are overwritten and saved when ProtocolName differs"""
     series_description = "foo"
-    protocol_name_mock = mocker.Mock(value="bar")
-    series_description_mock = mocker.Mock(value="quux")
 
-    side_effect = [
-        protocol_name_mock,  # call to check the ProtocolName
-        series_description_mock,  # call to check SeriesDescription
-        protocol_name_mock,  # call to set the ProtocolName
-        series_description_mock,  # call to set SeriesDescription
-    ]
-
-    dataset = mocker.MagicMock()
-    dataset.__contains__.return_value = True
-    dataset.data_element.side_effect = side_effect
-
-    dcmread = mocker.patch("pydicom.dcmread")
-    dcmread.return_value = dataset
+    dataset = mocker.MagicMock(ProtocolName="bar", SeriesDescription="quux")
+    mocker.patch("pydicom.dcmread", return_value=dataset)
 
     bidsify_dicom_headers("filename", series_description)
 
-    print(dataset.data_element.mock_calls)
-    dataset.data_element.assert_has_calls(
-        [
-            mocker.call("ProtocolName"),
-            mocker.call("SeriesDescription"),
-            mocker.call("ProtocolName"),
-            mocker.call("SeriesDescription"),
-        ]
-    )
-
-    assert protocol_name_mock.value == series_description
-    assert series_description_mock.value == series_description
+    assert dataset.ProtocolName == series_description
+    assert dataset.SeriesDescription == series_description
+    dataset.save_as.assert_called_once_with("filename")
 
 
 @responses.activate
