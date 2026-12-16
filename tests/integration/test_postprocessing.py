@@ -27,13 +27,12 @@ def test_postprocessing(
 
     # Define target sessions
     session_data1, session_data_clean1, session_suffix_path_prefixes1 = test_session
-    _, subject1, session1, _ = session_data1
+    project, _, session1, _ = session_data1
     _, subject_clean1, session_clean1 = session_data_clean1
     pi_path_prefix1, project_path_prefix1, subject_path_prefix1, session_suffix_path_prefix1 = (
         session_suffix_path_prefixes1
     )
     session_data2, session_data_clean2, session_suffix_path_prefixes2 = test_session2
-    # NOTE: The project is the same between the two sessions so we only need to pull it out once
     _, _, session2, _ = session_data2
     _, subject_clean2, session_clean2 = session_data_clean2
     _, _, subject_path_prefix2, session_suffix_path_prefix2 = session_suffix_path_prefixes2
@@ -176,9 +175,6 @@ def test_postprocessing(
         session="",
         includesess=[],
         includesubj=[],
-        # TODO: Can I use the raw values here instead?
-        # TODO: The two subjects here are the same, make sure the tests still pass
-        # skipsubj=[subject_clean1],
         skipsubj=[subject_clean1, subject_clean2],
         skipsess=[],
         log_file="",
@@ -273,7 +269,8 @@ def test_postprocessing(
     verifySkipped(session2_fmaps)
 
     # NOTE: you can locally run bids-validator
-    # bids_directory=f"{PWD}/{xnat_bids_root}/study-demodat/bids/
+    # TODO: This belongs in the developer docs
+    # bids_directory=f"{PWD}/{xnat_bids_root}/bnc/{project}/bids/
     # docker run -ti --rm -v ${bids_directory}:/data:ro bids/validator /data
 
 

@@ -32,8 +32,6 @@ def test_run_plus(xnat_user, xnat_password, xnat_bids_root, test_session):
     r = runner.invoke(app, xnat2bids_cmd)
     print(r.stdout)
 
-    # TODO: The study path here includes "BNC_" - the prefix needs to be stripped out
-    # TODO: This is done in prepare_path_prefixes
     xnat_export_path = (
         xnat_bids_root
         / pi_path_prefix
