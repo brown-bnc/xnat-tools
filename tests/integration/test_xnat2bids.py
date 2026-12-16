@@ -208,16 +208,17 @@ def test_xnat2bids_skip_export(xnat_user, xnat_password, xnat_bids_root, demodat
 def test_xnat2bids_eeg(xnat_user, xnat_password, xnat_bids_root, eeg_session):
     """Integration test for xnat2bids executable converting EEG data to BIDS"""
 
-    # Reset the xnat_bids_root directory
-    reset_directory(xnat_bids_root)
-
-    _, _, session, session_suffix = eeg_session
+    # Define target session
+    session_id = eeg_session.id
     # TODO: skipseq is highly dependent on the specific session we use. Pull into the fixture?
     skipseq = ["6"]
 
+    # Reset the xnat_bids_root directory
+    reset_directory(xnat_bids_root)
+
     # Run xnat2bids
     xnat2bids_cmd = shlex.split(
-        f"{session} {xnat_bids_root} -u {xnat_user} -p {xnat_password} \
+        f"{session_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} \
         -s {' -s '.join(skipseq)}"
     )
     print("Running xnat2bids application:")
@@ -226,31 +227,31 @@ def test_xnat2bids_eeg(xnat_user, xnat_password, xnat_bids_root, eeg_session):
 
     assert r.exit_code == 0
 
-    filepath = f"{xnat_bids_root}/*/study-*/bids/sub-*/ses-{session_suffix}"
-
     # ***************************************************************************
     # Test for successful execution
     # ***************************************************************************
-    assert len(glob.glob(f"{filepath}/*/*.json")) > 0
-    assert len(glob.glob(f"{filepath}/*/*.nii.gz")) > 0
+
+    ses_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids" / "sub-bncmethods" / "ses-01"
+    assert any(ses_dir.glob("*/*.json"))
+    assert any(ses_dir.glob("*/*.nii.gz"))
 
     # ***************************************************************************
     # Test for successful BIDS conversion of EEG data
     # ***************************************************************************
-    bids_dir = glob.glob(f"{xnat_bids_root}/*/study-*/bids")[0]
 
-    subj_bncmethods_ses_01_eeg = [
-        f"{bids_dir}/sub-bncmethods/ses-01/eeg/sub-bncmethods_ses-01_task-todo_eeg.eeg",
-        f"{bids_dir}/sub-bncmethods/ses-01/eeg/sub-bncmethods_ses-01_task-todo_eeg.json",
-        f"{bids_dir}/sub-bncmethods/ses-01/eeg/sub-bncmethods_ses-01_task-todo_eeg.vhdr",
-        f"{bids_dir}/sub-bncmethods/ses-01/eeg/sub-bncmethods_ses-01_task-todo_eeg.vmrk",
-        f"{bids_dir}/sub-bncmethods/ses-01/eeg/sub-bncmethods_ses-01_task-todo_events.json",
-        f"{bids_dir}/sub-bncmethods/ses-01/eeg/sub-bncmethods_ses-01_task-todo_events.tsv",
+    eeg_dir = ses_dir / "eeg"
+    eeg_files = [
+        eeg_dir / "sub-bncmethods_ses-01_task-todo_eeg.eeg",
+        eeg_dir / "sub-bncmethods_ses-01_task-todo_eeg.json",
+        eeg_dir / "sub-bncmethods_ses-01_task-todo_eeg.vhdr",
+        eeg_dir / "sub-bncmethods_ses-01_task-todo_eeg.vmrk",
+        eeg_dir / "sub-bncmethods_ses-01_task-todo_events.json",
+        eeg_dir / "sub-bncmethods_ses-01_task-todo_events.tsv",
     ]
 
     # Verify session1 diffusion fmaps have been processed.
-    for eeg_file in subj_bncmethods_ses_01_eeg:
-        assert os.path.isfile(eeg_file)
+    for eeg_file in eeg_files:
+        assert eeg_file.is_file()
 
 
 def test_xnat2bids_correct_dicom_header(xnat_user, xnat_password, xnat_bids_root, demodat_session):

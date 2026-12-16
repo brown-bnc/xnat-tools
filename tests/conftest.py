@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 from dotenv import load_dotenv
@@ -7,6 +9,17 @@ from dotenv import load_dotenv
 # The test fixtures are "asked for" by each test that needs them
 
 load_dotenv()
+
+
+@pytest.fixture
+def xnat_bids_root():
+    """The root directory to store the bids data"""
+
+    return Path("data/xnat2bids")
+    # return Path("tests/xnat2bids")
+
+
+# -------------------- USER FIXTURES --------------------
 
 
 @pytest.fixture
@@ -22,12 +35,28 @@ def xnat_password():
 
 
 @pytest.fixture
-def xnat_bids_root():
-    """The root directory to store the bids data"""
-    # TODO: This should be at the root of the repository
-    xnat_bids_root = os.environ.get("XNAT_BIDS_ROOT", "tests/xnat2bids")
+def xnat_host():
+    return "https://xnat.bnc.brown.edu"
 
-    return xnat_bids_root
+
+@pytest.fixture
+def fake_host():
+    return "https://example.com/xnat"
+
+
+# -------------------- SESSION FIXTURES --------------------
+
+
+class Session(NamedTuple):
+    """The project the session belongs to"""
+
+    project: str
+    """The subject of the given session"""
+    subject: str
+    """The XNAT id of the given session"""
+    id: str
+    """The human readable suffix of the session"""
+    suffix: str
 
 
 @pytest.fixture
@@ -58,20 +87,10 @@ def demodat_session2():
 
 @pytest.fixture
 def eeg_session():
-    """BNC Test Session with EEG data: project, subject, session, session_suffix"""
-    return (
-        os.environ.get("XNAT_PROJECT", "BNC_XNATTEST"),
-        os.environ.get("XNAT_SUBJECT", "BNC_METHODS"),
-        os.environ.get("XNAT_SESSION", "XNAT_E00474"),
-        os.environ.get("XNAT_SESSION_SUFFIX", "01"),
-    )
+    """BNC Test Session with EEG data"""
 
-
-@pytest.fixture
-def xnat_host():
-    return "https://xnat.bnc.brown.edu"
-
-
-@pytest.fixture
-def fake_host():
-    return "https://example.com/xnat"
+    project = "BNC_XNATTEST"
+    subject = "BNC_METHODS"
+    id = "XNAT_E03532"
+    suffix = "01"
+    return Session(project, subject, id, suffix)

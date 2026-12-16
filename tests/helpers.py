@@ -1,7 +1,8 @@
-import os
 import shutil
+from pathlib import Path
 
 
+# TODO: This should take a path too so we can check the extension
 def series_idx(f):
     """Return series index from filename"""
     ext = f.split(".")[-1]
@@ -13,7 +14,14 @@ def series_idx(f):
         return 0
 
 
-def reset_directory(path):
-    """Delete and recreate a directory. Use to reset xnat_bids_root between tests"""
+# def series_idx(f: Path):
+#     if f.suffix == ".dcm":
+#         return f.name.split("-")[1]
+#     elif f.suffix == ".IMA":
+#         return f.name.split(".")[3]
+#     return 0
+
+
+def reset_directory(path: Path):
     shutil.rmtree(path, ignore_errors=True)
-    os.makedirs(path)
+    path.mkdir(parents=True)
