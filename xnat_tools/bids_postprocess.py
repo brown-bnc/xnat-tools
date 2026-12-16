@@ -69,8 +69,8 @@ def bids_postprocess(
     overwrite: bool = typer.Option(
         False,
         "--overwrite",
-        help="Inititate BIDS post-processing on all subjects located at the specified BIDS \
-            directory, with intent to ovewrite existing data.",
+        help="Initiate BIDS post-processing on all subjects located at the specified BIDS \
+            directory, with intent to overwrite existing data.",
     ),
 ):
     """
