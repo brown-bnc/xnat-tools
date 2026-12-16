@@ -69,8 +69,8 @@ def bids_postprocess(
     overwrite: bool = typer.Option(
         False,
         "--overwrite",
-        help="Inititate BIDS post-processing on all subjects located at the specified BIDS \
-            directory, with intent to ovewrite existing data.",
+        help="Initiate BIDS post-processing on all subjects located at the specified BIDS \
+            directory, with intent to overwrite existing data.",
     ),
 ):
     """
@@ -125,9 +125,8 @@ def bids_postprocess(
             files = os.listdir(bids_experiment_dir)
             includesubj = [x for x in files if x.startswith("sub-")]
 
-        includesubj = [str(x).strip("sub-") for x in includesubj]
-
-        skipsubj = [str(x).strip("sub-") for x in skipsubj]
+        includesubj = [str(x).removeprefix("sub-") for x in includesubj]
+        skipsubj = [str(x).removeprefix("sub-") for x in skipsubj]
 
         if skipsubj != []:
             includesubj = [x for x in includesubj if x not in skipsubj]
