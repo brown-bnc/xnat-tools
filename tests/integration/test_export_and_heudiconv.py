@@ -1,8 +1,8 @@
 import pytest
 
 from tests.helpers import reset_directory, run_app, series_idx
-from xnat_tools.dicom_export import app as export_app
-from xnat_tools.run_heudiconv import app as heudi_app
+from xnat_tools.dicom_export import app as dicom_export
+from xnat_tools.run_heudiconv import app as run_heudiconv
 
 
 def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demodat_session):
@@ -21,7 +21,7 @@ def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demod
 
     # ---------- Test for successful execution ----------
 
-    run_app(export_app, f"{export_default_args} -S {demodat_session.suffix} -i 10")
+    run_app(dicom_export, f"{export_default_args} -S {demodat_session.suffix} -i 10")
     assert any(export_dir.glob("*/*.IMA")) or any(export_dir.glob("*/*.dcm"))
 
     subdirs = [d for d in export_dir.iterdir() if d.is_dir()]
@@ -33,7 +33,7 @@ def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demod
 
     # ---------- Test that default overwrite flag is NOT wiping the xnat-export directory ----------
 
-    run_app(export_app, f"{export_default_args} -i 8 -v")
+    run_app(dicom_export, f"{export_default_args} -i 8 -v")
 
     subdirs = [d for d in export_dir.iterdir() if d.is_dir()]
     assert len(subdirs) == 2
@@ -44,7 +44,7 @@ def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demod
 
     # ---------- Test that overwrite flag is wiping the xnat-export directory ----------
 
-    run_app(export_app, f"{export_default_args} -v -i 10 --overwrite")
+    run_app(dicom_export, f"{export_default_args} -v -i 10 --overwrite")
 
     subdirs = [d for d in export_dir.iterdir() if d.is_dir()]
     assert len(subdirs) == 1
@@ -72,15 +72,15 @@ def test_heudiconv(xnat_bids_root, demodat_session):
 
     # ---------- Test for successful execution ----------
 
-    run_app(heudi_app, heudiconv_default_args)
+    run_app(run_heudiconv, heudiconv_default_args)
     assert any(session_dir.glob("*/*.json")) or any(session_dir.glob("*/*.nii.gz"))
 
     # ---------- Test for RuntimeError Heudiconv doesn't allow overwrite ----------
 
     with pytest.raises(RuntimeError, match="No DICOM directories left"):
-        run_app(heudi_app, heudiconv_default_args, catch_exceptions=False)
+        run_app(run_heudiconv, heudiconv_default_args, catch_exceptions=False)
 
     # ---------- Test overwrite is working ----------
 
-    run_app(heudi_app, f"{heudiconv_default_args} --overwrite", catch_exceptions=False)
+    run_app(run_heudiconv, f"{heudiconv_default_args} --overwrite", catch_exceptions=False)
     assert any(session_dir.glob("*/*.json")) or any(session_dir.glob("*/*.nii.gz"))

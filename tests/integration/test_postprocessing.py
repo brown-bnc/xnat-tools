@@ -1,11 +1,17 @@
-import json
-from pathlib import Path
-
 from typer.testing import CliRunner
 
-from tests.helpers import reset_directory, run_app
-from xnat_tools.bids_postprocess import bids_postprocess
-from xnat_tools.xnat2bids import app as xnat2bids_app
+from tests.helpers import (
+    assert_intendedfor_not_processed,
+    assert_intendedfor_processed,
+    read_intendedfor_key,
+    read_json_sidecar,
+    remove_intendedfor_keys,
+    reset_directory,
+    run_app,
+    set_intendedfor_keys,
+)
+from xnat_tools.bids_postprocess import app as bids_postprocess
+from xnat_tools.xnat2bids import app as xnat2bids
 
 runner = CliRunner()
 
@@ -25,6 +31,9 @@ def test_postprocessing(
     session2_id = demodat_session2.id
     # TODO: Build these off of the session fixture instead of hard-coding
     bids_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids"
+    bids_postprocess_default_args = f"{bids_dir} -u {xnat_user} -p {xnat_password}"
+
+    # ---------- Run xnat2bids application  ----------
 
     # Define target files
     session1_fmaps_dir = bids_dir / "sub-005" / "ses-session1" / "fmap"
@@ -68,15 +77,16 @@ def test_postprocessing(
     ]
 
     # Run xnat2bids against both session session
-    run_app(xnat2bids_app, f"{session1_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
-    run_app(xnat2bids_app, f"{session2_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
+    run_app(xnat2bids, f"{session1_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
+    run_app(xnat2bids, f"{session2_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
 
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
 
     # ---------- Test all sessions with no override ----------
 
-    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host)
+    # Run bids_postprocess
+    run_app(bids_postprocess, bids_postprocess_default_args)
 
     # Verify IntendedFor field across all fieldmaps are populated.
     for fmap in all_fieldmaps:
@@ -88,7 +98,8 @@ def test_postprocessing(
     override = "test string"
     set_intendedfor_keys(all_fieldmaps, override)
 
-    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host)
+    # Run bids_postprocess
+    run_app(bids_postprocess, bids_postprocess_default_args)
 
     # Verify IntendedFor field across all fieldmaps are still the test string.
     for fmap in all_fieldmaps:
@@ -96,7 +107,8 @@ def test_postprocessing(
 
     # ---------- Test all sessions with --overwrite flag ----------
 
-    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host, {"overwrite": True})
+    # Run bids_postprocess
+    run_app(bids_postprocess, f"{bids_postprocess_default_args} --overwrite")
 
     # Verify IntendedFor field across all fieldmaps are overwritten back to their original.
     for fmap in all_fieldmaps:
@@ -108,7 +120,8 @@ def test_postprocessing(
     remove_intendedfor_keys(all_fieldmaps)
 
     # Run post-processing, skipping subject 005.
-    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host, {"skipsubj": ["005"]})
+    # Run bids_postprocess
+    run_app(bids_postprocess, f"{bids_postprocess_default_args} -s 005")
 
     # Verify IntendedFor field across all fieldmaps is missing
     for fmap in all_fieldmaps:
@@ -116,13 +129,8 @@ def test_postprocessing(
 
     # ---------- Test including session1 and subject005 ----------
 
-    run_bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        xnat_host,
-        {"includesess": ["session1"], "includesubj": ["005"]},
-    )
+    # Run bids_postprocess
+    run_app(bids_postprocess, f"{bids_postprocess_default_args} -n session1 -i 005")
 
     # Verify session1 bold fmaps have been processed.
     assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
@@ -136,13 +144,8 @@ def test_postprocessing(
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
 
-    run_bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        xnat_host,
-        {"skipsess": ["session2"], "includesubj": ["005"]},
-    )
+    # Run bids_postprocess
+    run_app(bids_postprocess, f"{bids_postprocess_default_args} -k session2 -i 005")
 
     # Verify session1 bold fmaps have been processed.
     assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
@@ -156,7 +159,10 @@ def test_postprocessing(
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
 
-    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host, {"session": session1_id})
+    # Run bids_postprocess
+    run_app(
+        bids_postprocess, f"{bids_postprocess_default_args} -k session2 --session {session1_id}"
+    )
 
     # Verify session1 bold fmaps have been processed.
     assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
@@ -165,73 +171,7 @@ def test_postprocessing(
     # Verify IntendedFor field across session2 fieldmaps is missing
     assert_intendedfor_not_processed(session2_fmaps)
 
-    # NOTE: you can locally run bids-validator
+    # NOTE: You can run the bids-validator locally for additional testing
     # TODO: This belongs in the documentation somewhere else
     # bids_directory=f"{PWD}/{xnat_bids_root}/study-demodat/bids/
     # docker run -ti --rm -v ${bids_directory}:/data:ro bids/validator /data
-
-
-# -------------------- HELPERS --------------------
-
-
-def run_bids_postprocess(
-    bids_dir: Path, user: str, password: str, host: str, options: dict | None = None
-):
-    """Calls the bids_postprocess method with some pre-defined defaults"""
-
-    kwargs = {
-        # Assign default options
-        "session": "",
-        "includesess": [],
-        "includesubj": [],
-        "skipsubj": [],
-        "skipsess": [],
-        "log_file": "",
-        "verbose": 0,
-        "overwrite": False,
-        # Assign custom overrides
-        **(options or {}),
-    }
-    return bids_postprocess(str(bids_dir), user, password, host=host, **kwargs)
-
-
-def read_json_sidecar(json_file: Path) -> dict:
-    return json.loads(json_file.read_text())
-
-
-def write_json_sidecar(json_file: Path, data: dict):
-    json_file.chmod(0o664)  # NOTE: sidecars are written read-only
-    json_file.write_text(json.dumps(data, indent=4, sort_keys=True))
-
-
-def read_intendedfor_key(json_file: Path):
-    """Retrieves the "IntendedFor" property from the given json file"""
-    return read_json_sidecar(json_file).get("IntendedFor")
-
-
-def remove_intendedfor_keys(fmaps: list[Path]):
-    """Removes the "IntendedFor" property from the given json files"""
-    for fmap in fmaps:
-        data = read_json_sidecar(fmap)
-        data.pop("IntendedFor", None)
-        write_json_sidecar(fmap, data)
-
-
-def set_intendedfor_keys(fmaps: list[Path], value):
-    """Updates the "IntendedFor property in the given json files"""
-    for fmap in fmaps:
-        data = read_json_sidecar(fmap)
-        data["IntendedFor"] = value
-        write_json_sidecar(fmap, data)
-
-
-def assert_intendedfor_processed(fmaps: list[Path], expected: list[str]):
-    for fmap in fmaps:
-        intended_for = read_intendedfor_key(fmap)
-        assert intended_for is not None
-        assert sorted(intended_for) == sorted(expected)
-
-
-def assert_intendedfor_not_processed(fmaps: list[Path]):
-    for fmap in fmaps:
-        assert read_intendedfor_key(fmap) is None
