@@ -82,12 +82,12 @@ docker run -ti --rm -v ${bids_directory}:/data:ro bids/validator /data
 
 ### Typing
 
-Please use [type hints](https://mypy.readthedocs.io/en/stable/) on all signatures where reasonable.  This will make sure the code is more readable, can be statically tested for type soundness, and helps fill in the documentation.
+Please use [type hints](https://docs.python.org/3/library/typing.html) on all signatures where reasonable.  This will make sure the code is more readable, can be statically tested for type soundness, and helps fill in the documentation.
 
-Run the below to check for type errors:
+Run [ty](https://docs.astral.sh/ty/) from the repository root to check for type errors:
 
 ```shell
-mypy xnat_tools
+ty check
 ```
 
 ### Linting & Formatting
@@ -107,7 +107,7 @@ This repository uses [prek](https://prek.j178.dev) to enforce typing and formatt
 
 * Built-in prek checks - Trailing whitespace, end-of-file, YAML and large-file checks
 * [ruff](https://docs.astral.sh/ruff/) - Linting, import sorting, and formatting
-* [mypy](https://github.com/pre-commit/mirrors-mypy) - Typing
+* [ty](https://docs.astral.sh/ty/) - Typing
 
 To set up the hooks, run:
 
