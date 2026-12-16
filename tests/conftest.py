@@ -73,20 +73,19 @@ def demodat_session():
 
 @pytest.fixture
 def demodat_session2():
-    """Legacy BNC demo session: project, subject, session, session_suffix"""
-    return (
-        # TODO: The values here are UPPER_CASE in XNAT but the callers use them in globs
-        # TODO: The globs should lowercase them as that's something the code actually does
-        os.environ.get("XNAT_PROJECT", "bnc_demodat"),
-        os.environ.get("XNAT_SUBJECT", "005"),
-        os.environ.get("XNAT_SESSION", "XNAT_E00152"),
-        os.environ.get("XNAT_SESSION_SUFFIX", "session2"),
-    )
+    """Session #2 of the legacy study "BNC Demo Dataset" """
+
+    project = "BNC_XNATTEST"
+    subject = "005"
+    id = "XNAT_E00152"
+    suffix = "SESSION2"
+
+    return Session(project, subject, id, suffix)
 
 
 @pytest.fixture
 def eeg_session():
-    """BNC Test Session with EEG data"""
+    """Session with EEG data"""
 
     project = "BNC_XNATTEST"
     subject = "BNC_METHODS"

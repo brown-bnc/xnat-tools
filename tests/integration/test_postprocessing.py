@@ -1,8 +1,6 @@
 import json
-import operator
-import os
 import shlex
-import typing
+from pathlib import Path
 
 from typer.testing import CliRunner
 
@@ -23,52 +21,62 @@ def test_postprocessing(
     # Reset the xnat_bids_root directory
     reset_directory(xnat_bids_root)
 
+    # Define target sessions
     _, _, subj5_session, _ = demodat_session
-    _, _, subj5_session2, _ = demodat_session2
+    session2_id = demodat_session2.id
 
     # Run xnat2bids against session 1
     xnat2bids_cmd = shlex.split(
         f"{subj5_session} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6"
     )
-    print("Running xnat2bids application:")
+    print("Running xnat2bids application (session 1):")
     r = runner.invoke(xnat2bids_app, xnat2bids_cmd)
     print(r.stdout)
 
     # Run xnat2bids against session 2
     xnat2bids_split_cmd = shlex.split(
-        f"{subj5_session2} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6"
+        f"{session2_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6"
     )
-    print("Running xnat2bids application:")
+    print("Running xnat2bids application (session 2):")
     r = runner.invoke(xnat2bids_app, xnat2bids_split_cmd)
     print(r.stdout)
 
-    bids_dir = f"{xnat_bids_root}/bnc/study-demodat/bids"
+    # Define target files
+    bids_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids"
 
-    subj_005_session1_fmaps = [
-        f"{bids_dir}/sub-005/ses-session1/fmap/sub-005_ses-session1_acq-boldGRE_phasediff.json",
-        f"{bids_dir}/sub-005/ses-session1/fmap/sub-005_ses-session1_acq-boldGRE_magnitude1.json",
-        f"{bids_dir}/sub-005/ses-session1/fmap/sub-005_ses-session1_acq-boldGRE_magnitude2.json",
-        f"{bids_dir}/sub-005/ses-session1/fmap/sub-005_ses-session1_acq-diffSE_dir-ap_epi.json",
-        f"{bids_dir}/sub-005/ses-session1/fmap/sub-005_ses-session1_acq-diffSE_dir-pa_epi.json",
+    session1_fmaps_dir = bids_dir / "sub-005" / "ses-session1" / "fmap"
+    session1_bold_fmaps = [
+        session1_fmaps_dir / "sub-005_ses-session1_acq-boldGRE_phasediff.json",
+        session1_fmaps_dir / "sub-005_ses-session1_acq-boldGRE_magnitude1.json",
+        session1_fmaps_dir / "sub-005_ses-session1_acq-boldGRE_magnitude2.json",
     ]
-
-    subj_005_session2_fmaps = [
-        f"{bids_dir}/sub-005/ses-session2/fmap/sub-005_ses-session2_acq-boldGRE_phasediff.json",
-        f"{bids_dir}/sub-005/ses-session2/fmap/sub-005_ses-session2_acq-boldGRE_magnitude1.json",
-        f"{bids_dir}/sub-005/ses-session2/fmap/sub-005_ses-session2_acq-boldGRE_magnitude2.json",
-        f"{bids_dir}/sub-005/ses-session2/fmap/sub-005_ses-session2_acq-diffSE_dir-ap_epi.json",
-        f"{bids_dir}/sub-005/ses-session2/fmap/sub-005_ses-session2_acq-diffSE_dir-pa_epi.json",
+    session1_diff_fmaps = [
+        session1_fmaps_dir / "sub-005_ses-session1_acq-diffSE_dir-ap_epi.json",
+        session1_fmaps_dir / "sub-005_ses-session1_acq-diffSE_dir-pa_epi.json",
     ]
+    session1_fmaps = [*session1_bold_fmaps, *session1_diff_fmaps]
 
-    all_fieldmaps = [*subj_005_session1_fmaps, *subj_005_session2_fmaps]
+    session2_fmaps_dir = bids_dir / "sub-005" / "ses-session2" / "fmap"
+    session2_bold_fmaps = [
+        session2_fmaps_dir / "sub-005_ses-session2_acq-boldGRE_phasediff.json",
+        session2_fmaps_dir / "sub-005_ses-session2_acq-boldGRE_magnitude1.json",
+        session2_fmaps_dir / "sub-005_ses-session2_acq-boldGRE_magnitude2.json",
+    ]
+    session2_diff_fmaps = [
+        session2_fmaps_dir / "sub-005_ses-session2_acq-diffSE_dir-ap_epi.json",
+        session2_fmaps_dir / "sub-005_ses-session2_acq-diffSE_dir-pa_epi.json",
+    ]
+    session2_fmaps = [*session2_bold_fmaps, *session2_diff_fmaps]
 
+    all_fieldmaps = [*session1_fmaps, *session2_fmaps]
+
+    # NOTE: IntendedFor entries are strings stored in the BIDS JSON, not filesystem paths
     session1_bold_intendedfor = [
         "ses-session1/func/sub-005_ses-session1_task-checks_run-02_bold.nii.gz",
         "ses-session1/func/sub-005_ses-session1_task-resting_bold.nii.gz",
         "ses-session1/func/sub-005_ses-session1_task-motionloc_bold.nii.gz",
         "ses-session1/func/sub-005_ses-session1_task-checks_run-01_bold.nii.gz",
     ]
-
     session1_diff_intendedfor = [
         "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-ap_sbref.nii.gz",
         "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-ap_dwi.nii.gz",
@@ -76,10 +84,11 @@ def test_postprocessing(
         "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-pa_dwi.nii.gz",
     ]
 
-    # Clean IntendedFor keys from all fieldmaps.
-    cleanIntendedForData(all_fieldmaps)
+    # Reset IntendedFor key from all fieldmaps.
+    remove_intendedfor_keys(all_fieldmaps)
 
-    # Process all sessions with no override.
+    # ---------- Test all sessions with no override ----------
+
     bids_postprocess(
         bids_dir,
         xnat_user,
@@ -94,13 +103,16 @@ def test_postprocessing(
         overwrite=False,
     )
 
-    # Verify all IntendedFor fields across all fieldmaps have been populated.
-    check_json_data(all_fieldmaps, "!=", "")
+    # Verify IntendedFor field across all fieldmaps are populated.
+    for fmap in all_fieldmaps:
+        assert read_intendedfor_key(fmap)
 
-    # Reset each fieldmaps' IntendedFor property to an test string.
-    updateIntendedForData(all_fieldmaps, "test string")
+    # ---------- Test all sessions manual overwrite ----------
 
-    # Run post-processing with no override.
+    # Overwrite each fieldmaps' IntendedFor property to an test string.
+    override = "test string"
+    set_intendedfor_keys(all_fieldmaps, override)
+
     bids_postprocess(
         bids_dir,
         xnat_user,
@@ -115,10 +127,12 @@ def test_postprocessing(
         overwrite=False,
     )
 
-    # Verify test string data has not been overwritten.
-    check_json_data(all_fieldmaps, "==", "test string")
+    # Verify IntendedFor field across all fieldmaps are still the test string.
+    for fmap in all_fieldmaps:
+        assert read_intendedfor_key(fmap) == override
 
-    # Run post-processing with --overwrite.
+    # ---------- Test all sessions with --overwrite flag ----------
+
     bids_postprocess(
         bids_dir,
         xnat_user,
@@ -133,11 +147,14 @@ def test_postprocessing(
         overwrite=True,
     )
 
-    # Verify all IntendedFor fields across all fieldmaps have been overwritten.
-    check_json_data(all_fieldmaps, "!=", "test string")
+    # Verify IntendedFor field across all fieldmaps are overwritten back to their original.
+    for fmap in all_fieldmaps:
+        assert read_intendedfor_key(fmap) not in ("test string", [])
 
-    # Delete each fieldmaps' IntendedFor property.
-    cleanIntendedForData(all_fieldmaps)
+    # ---------- Test skipping subject 005 ----------
+
+    # Reset IntendedFor key from all fieldmaps.
+    remove_intendedfor_keys(all_fieldmaps)
 
     # Run post-processing, skipping subject 005.
     bids_postprocess(
@@ -154,9 +171,12 @@ def test_postprocessing(
         overwrite=False,
     )
 
-    verifySkipped(all_fieldmaps)
+    # Verify IntendedFor field across all fieldmaps is missing
+    for fmap in all_fieldmaps:
+        assert "IntendedFor" not in read_json_sidecar(fmap)
 
-    # Run post-processing with includesubj and includesess.
+    # ---------- Test including session1 and subject005 ----------
+
     bids_postprocess(
         bids_dir,
         xnat_user,
@@ -172,19 +192,18 @@ def test_postprocessing(
         overwrite=False,
     )
 
-    # Verify session1 bold fmaps have ot been processed.
-    verifyProcessed(subj_005_session1_fmaps[:3], session1_bold_intendedfor)
+    # Verify session1 bold fmaps have been processed.
+    assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
+    # Verify session1 diffusion fmaps have been processed.
+    assert_intendedfor_processed(session1_diff_fmaps, session1_diff_intendedfor)
+    # Verify IntendedFor field across session2 fieldmaps is missing
+    assert_intendedfor_not_processed(session2_fmaps)
 
-    # Verify session1 diffusion fmaps have ot been processed.
-    verifyProcessed(subj_005_session1_fmaps[3:], session1_diff_intendedfor)
+    # ---------- Test including subject005 and skipping session2 ----------
 
-    # Verify session2 fmap has not been processed.
-    verifySkipped(subj_005_session2_fmaps)
+    # Reset IntendedFor key from all fieldmaps.
+    remove_intendedfor_keys(all_fieldmaps)
 
-    # Delete each fieldmaps' IntendedFor property.
-    cleanIntendedForData(all_fieldmaps)
-
-    # Run post-processing with includesubj and skipsess.
     bids_postprocess(
         bids_dir,
         xnat_user,
@@ -201,18 +220,17 @@ def test_postprocessing(
     )
 
     # Verify session1 bold fmaps have been processed.
-    verifyProcessed(subj_005_session1_fmaps[:3], session1_bold_intendedfor)
-
+    assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
     # Verify session1 diffusion fmaps have been processed.
-    verifyProcessed(subj_005_session1_fmaps[3:], session1_diff_intendedfor)
+    assert_intendedfor_processed(session1_diff_fmaps, session1_diff_intendedfor)
+    # Verify IntendedFor field across session2 fieldmaps is missing
+    assert_intendedfor_not_processed(session2_fmaps)
 
-    # Verify session2 fmap has not been processed.
-    verifySkipped(subj_005_session2_fmaps)
+    # ---------- Test a single session ----------
 
-    # Delete each fieldmaps' IntendedFor property.
-    cleanIntendedForData(all_fieldmaps)
+    # Reset IntendedFor key from all fieldmaps.
+    remove_intendedfor_keys(all_fieldmaps)
 
-    # Run bids_postprocess for a single session.
     bids_postprocess(
         bids_dir,
         xnat_user,
@@ -229,15 +247,14 @@ def test_postprocessing(
     )
 
     # Verify session1 bold fmaps have been processed.
-    verifyProcessed(subj_005_session1_fmaps[:3], session1_bold_intendedfor)
-
+    assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
     # Verify session1 diffusion fmaps have been processed.
-    verifyProcessed(subj_005_session1_fmaps[3:], session1_diff_intendedfor)
-
-    # Verify session2 fmaps have not been processed.
-    verifySkipped(subj_005_session2_fmaps)
+    assert_intendedfor_processed(session1_diff_fmaps, session1_diff_intendedfor)
+    # Verify IntendedFor field across session2 fieldmaps is missing
+    assert_intendedfor_not_processed(session2_fmaps)
 
     # NOTE: you can locally run bids-validator
+    # TODO: This belongs in the documentation somewhere else
     # bids_directory=f"{PWD}/{xnat_bids_root}/study-demodat/bids/
     # docker run -ti --rm -v ${bids_directory}:/data:ro bids/validator /data
 
@@ -245,54 +262,43 @@ def test_postprocessing(
 # -------------------- HELPERS --------------------
 
 
-def cleanIntendedForData(fieldmaps: list):
-    # Delete each fieldmaps' IntendedFor property.
-    for json_file in fieldmaps:
-        if os.path.isfile(json_file):
-            os.chmod(json_file, 0o664)
-            with open(json_file, "r") as f:
-                data = json.load(f)
-                if "IntendedFor" in data:
-                    del data["IntendedFor"]
-                f.close()
-            with open(json_file, "w") as f:
-                json.dump(data, f, indent=4, sort_keys=True)
-                f.close()
+def read_json_sidecar(json_file: Path) -> dict:
+    return json.loads(json_file.read_text())
 
 
-def updateIntendedForData(fieldmaps: list, testData: typing.Any):
-    for json_file in fieldmaps:
-        os.chmod(json_file, 0o664)
-        with open(json_file, "r") as f:
-            data = json.load(f)
-            data["IntendedFor"] = testData
-            f.close()
-        with open(json_file, "w") as f:
-            json.dump(data, f, indent=4, sort_keys=True)
-            f.close()
+def write_json_sidecar(json_file: Path, data: dict):
+    json_file.chmod(0o664)  # NOTE: sidecars are written read-only
+    json_file.write_text(json.dumps(data, indent=4, sort_keys=True))
 
 
-def verifySkipped(fieldmaps: list):
-    for json_file in fieldmaps:
-        with open(json_file, "r") as f:
-            data = json.load(f)
-            assert "IntendedFor" not in data
-            f.close()
+def read_intendedfor_key(json_file: Path):
+    """Retrieves the "IntendedFor" property from the given json file"""
+    return read_json_sidecar(json_file).get("IntendedFor")
 
 
-def verifyProcessed(fieldmaps: list, testSet: list):
-    for json_file in fieldmaps:
-        with open(json_file, "r") as f:
-            data = json.load(f)
-            assert sorted(data["IntendedFor"]) == sorted(testSet)
-            f.close()
+def remove_intendedfor_keys(fmaps: list[Path]):
+    """Removes the "IntendedFor" property from the given json files"""
+    for fmap in fmaps:
+        data = read_json_sidecar(fmap)
+        data.pop("IntendedFor", None)
+        write_json_sidecar(fmap, data)
 
 
-def check_json_data(fieldmaps: list, op: str, value: str):
-    rel_ops = {"==": operator.eq, "!=": operator.ne}
+def set_intendedfor_keys(fmaps: list[Path], value):
+    """Updates the "IntendedFor property in the given json files"""
+    for fmap in fmaps:
+        data = read_json_sidecar(fmap)
+        data["IntendedFor"] = value
+        write_json_sidecar(fmap, data)
 
-    for json_file in fieldmaps:
-        with open(json_file, "r") as f:
-            data = json.load(f)
-            assert rel_ops[op](data["IntendedFor"], value)
-            f.close()
+
+def assert_intendedfor_processed(fmaps: list[Path], expected: list[str]):
+    for fmap in fmaps:
+        intended_for = read_intendedfor_key(fmap)
+        assert intended_for is not None
+        assert sorted(intended_for) == sorted(expected)
+
+
+def assert_intendedfor_not_processed(fmaps: list[Path]):
+    for fmap in fmaps:
+        assert read_intendedfor_key(fmap) is None
