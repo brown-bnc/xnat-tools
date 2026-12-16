@@ -102,3 +102,32 @@ jobs:
   #     - name: Run bids-validator
   #       run: cd /xnat-tools
   #         bids-validator ${BIDS_ROOT}
+
+  # NOTE: This makes sure the docs will be built and updated when the PR merges
+  docs:
+    name: 📝 Build Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: "pyproject.toml"
+
+      - name: ☀️ Setup UV
+        uses: astral-sh/setup-uv@v7
+
+      - name: 📥 Install docs dependencies
+        run: uv pip install .[docs]
+        env:
+          UV_SYSTEM_PYTHON: 1
+
+      - name: 🛠️ Set up mkdocs config
+        run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
+        env:
+          VERSION: dev
+
+      - name: 🏗️ Build Docs
+        run: mkdocs build
