@@ -30,7 +30,7 @@ jobs:
       - name: 🚀 Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "v${{ steps.cz.outputs.version }}" --title "v${{ steps.cz.outputs.version }}" --notes-file release-summary.md
+        run: gh release create --verify-tag "v${{ steps.cz.outputs.version }}" --title "v${{ steps.cz.outputs.version }}" --notes-file release-summary.md
 
     outputs:
       version: ${{ steps.cz.outputs.version }}
