@@ -5,7 +5,7 @@ from xnat_tools.dicom_export import app as dicom_export
 from xnat_tools.run_heudiconv import app as run_heudiconv
 
 
-def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demodat_session):
+def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, demodat_session):
     """Integration test for xnat-dicom-export"""
 
     # Reset the xnat_bids_root directory
@@ -16,7 +16,7 @@ def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demod
     export_default_args = f"{session_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password}"
     # TODO: Build this off of the session fixture instead of hard-coding
     export_dir = (
-        xnat_bids_root / "bnc" / "study-xnattest" / "xnat-export" / "sub-005" / "sess-session1"
+        xnat_bids_root / "bnc" / "study-xnattest" / "xnat-export" / "sub-005" / "ses-session1"
     )
 
     # ---------- Test for successful execution ----------
@@ -68,7 +68,7 @@ def test_heudiconv(xnat_bids_root, demodat_session):
     heudiconv_default_args = (
         f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix}"
     )
-    session_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids" / "sub-005" / "sess-session1"
+    session_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids" / "sub-005" / "ses-session1"
 
     # ---------- Test for successful execution ----------
 

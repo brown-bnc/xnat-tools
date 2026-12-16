@@ -26,7 +26,7 @@ def test_run_plus(xnat_user, xnat_password, xnat_bids_root, demodat_session):
     # Run xnat2bids
     run_app(
         xnat2bids,
-        f"{demodat_session.session_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} "
+        f"{demodat_session.id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} "
         f"-i {' -i '.join(seqlist)} -s {' -s '.join(skiplist)}",
     )
 

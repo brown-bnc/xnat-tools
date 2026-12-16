@@ -111,8 +111,11 @@ def test_postprocessing(
     run_app(bids_postprocess, f"{bids_postprocess_default_args} --overwrite")
 
     # Verify IntendedFor field across all fieldmaps are overwritten back to their original.
-    for fmap in all_fieldmaps:
-        assert read_intendedfor_key(fmap) not in ("test string", [])
+    assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
+    assert_intendedfor_processed(session1_diff_fmaps, session1_diff_intendedfor)
+    for fmap in session2_fmaps:
+        intended_for = read_intendedfor_key(fmap)
+        assert intended_for and intended_for != override
 
     # ---------- Test skipping subject 005 ----------
 
@@ -160,9 +163,7 @@ def test_postprocessing(
     remove_intendedfor_keys(all_fieldmaps)
 
     # Run bids_postprocess
-    run_app(
-        bids_postprocess, f"{bids_postprocess_default_args} -k session2 --session {session1_id}"
-    )
+    run_app(bids_postprocess, f"{bids_postprocess_default_args} --session {session1_id}")
 
     # Verify session1 bold fmaps have been processed.
     assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
