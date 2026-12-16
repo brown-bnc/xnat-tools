@@ -72,6 +72,9 @@ jobs:
       - name: 🔄️ Sync Docs Versions
         run: mkdocs-versioning sync
 
+      - name: 🧹 Clean Old Docs
+        run: rm -rf ./site/.git/
+
       - name: 🏗️ Build Docs
         run: mkdocs build
 
