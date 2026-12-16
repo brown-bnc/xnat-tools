@@ -1,10 +1,9 @@
 import json
-import shlex
 from pathlib import Path
 
 from typer.testing import CliRunner
 
-from tests.helpers import reset_directory
+from tests.helpers import reset_directory, run_app
 from xnat_tools.bids_postprocess import bids_postprocess
 from xnat_tools.xnat2bids import app as xnat2bids_app
 
@@ -22,29 +21,12 @@ def test_postprocessing(
     reset_directory(xnat_bids_root)
 
     # Define target sessions
-    _, _, subj5_session, _ = demodat_session
+    session1_id = demodat_session.id
     session2_id = demodat_session2.id
-
-    # Run xnat2bids against session 1
-    xnat2bids_cmd = shlex.split(
-        f"{subj5_session} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6"
-    )
-    print("Running xnat2bids application (session 1):")
-    r = runner.invoke(xnat2bids_app, xnat2bids_cmd)
-    print(r.stdout)
-
-    # Run xnat2bids against session 2
-    xnat2bids_split_cmd = shlex.split(
-        f"{session2_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6"
-    )
-    print("Running xnat2bids application (session 2):")
-    r = runner.invoke(xnat2bids_app, xnat2bids_split_cmd)
-    print(r.stdout)
-
-    # Define target files
     # TODO: Build these off of the session fixture instead of hard-coding
     bids_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids"
 
+    # Define target files
     session1_fmaps_dir = bids_dir / "sub-005" / "ses-session1" / "fmap"
     session1_bold_fmaps = [
         session1_fmaps_dir / "sub-005_ses-session1_acq-boldGRE_phasediff.json",
@@ -84,6 +66,10 @@ def test_postprocessing(
         "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-pa_sbref.nii.gz",
         "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-pa_dwi.nii.gz",
     ]
+
+    # Run xnat2bids against both session session
+    run_app(xnat2bids_app, f"{session1_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
+    run_app(xnat2bids_app, f"{session2_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
 
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
@@ -170,13 +156,7 @@ def test_postprocessing(
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
 
-    run_bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        xnat_host,
-        {"session": subj5_session},
-    )
+    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host, {"session": session1_id})
 
     # Verify session1 bold fmaps have been processed.
     assert_intendedfor_processed(session1_bold_fmaps, session1_bold_intendedfor)
