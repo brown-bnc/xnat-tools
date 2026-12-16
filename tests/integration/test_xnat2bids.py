@@ -1,12 +1,7 @@
-import os
-
 import pydicom
-from typer.testing import CliRunner
 
 from tests.helpers import assert_intendedfor_processed, reset_directory, run_app, series_idx
 from xnat_tools.xnat2bids import app as xnat2bids
-
-runner = CliRunner()
 
 
 def test_xnat2bids(xnat_user, xnat_password, xnat_bids_root, demodat_session):
@@ -65,7 +60,7 @@ def test_xnat2bids(xnat_user, xnat_password, xnat_bids_root, demodat_session):
 
     exports_subdirs = [d for d in exports_dir.iterdir() if d.is_dir()]
     for d in exports_subdirs:
-        series_desc = os.path.basename(d)
+        series_desc = d.name
         for f in d.iterdir():
             dataset = pydicom.dcmread(f)
             idx = series_idx(f)
@@ -109,7 +104,7 @@ def test_xnat2bids_export_only(xnat_user, xnat_password, xnat_bids_root, demodat
 
     exports_subdirs = [d for d in exports_dir.iterdir() if d.is_dir()]
     for d in exports_subdirs:
-        series_desc = os.path.basename(d)
+        series_desc = d.name
         for f in d.iterdir():
             dataset = pydicom.dcmread(f)
             idx = series_idx(f)

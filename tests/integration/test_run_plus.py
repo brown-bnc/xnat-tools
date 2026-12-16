@@ -1,9 +1,5 @@
-from typer.testing import CliRunner
-
 from tests.helpers import reset_directory, run_app
 from xnat_tools.xnat2bids import app as xnat2bids
-
-runner = CliRunner()
 
 
 def test_run_plus(xnat_user, xnat_password, xnat_bids_root, demodat_session):

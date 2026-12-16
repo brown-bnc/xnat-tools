@@ -1,5 +1,3 @@
-from typer.testing import CliRunner
-
 from tests.helpers import (
     assert_intendedfor_not_processed,
     assert_intendedfor_processed,
@@ -12,8 +10,6 @@ from tests.helpers import (
 )
 from xnat_tools.bids_postprocess import app as bids_postprocess
 from xnat_tools.xnat2bids import app as xnat2bids
-
-runner = CliRunner()
 
 
 # TODO #185: This appears to be doing multiple passes at the export?
