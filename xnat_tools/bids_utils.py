@@ -103,7 +103,7 @@ def insert_intended_for_fmap(
 
 
 def build_sessions_list(
-    bids_dir: str, subj: str, session: str | None = None, sess_list: list[str] | None = None
+    bids_dir: str, subj: str, session: str = "", sess_list: list[str] | None = None
 ):
     subj_path = f"{bids_dir}/sub-{subj}"
     subj_sub_dirs = os.listdir(subj_path)
@@ -111,7 +111,7 @@ def build_sessions_list(
     # If a session is provided, only process that session. If the includesess list is not empty,
     # concatenate all session suffixes with "ses-" prefix for the file path. Otherwise, include
     # all sessions for this subject
-    if session is not None:
+    if session != "":
         sessions = ["ses-" + session]
     elif sess_list is not None:
         sessions = ["ses-" + x for x in sess_list]
@@ -142,7 +142,7 @@ def ensure_json_field(json_path, field, default):
 def append_phase_units_field(
     bids_dir: str,
     sub_list: list[str] | None = None,
-    session: str | None = None,
+    session: str = "",
     sess_list: list[str] | None = None,
 ):
     if not sub_list:
@@ -175,7 +175,7 @@ def append_phase_units_field(
 def remove_func_acquisition_duration_field(
     bids_dir: str,
     sub_list: list[str] | None = None,
-    session: str | None = None,
+    session: str = "",
     sess_list: list[str] | None = None,
 ):
     """Remove AcquisitionDuration from func jsons if RepetitionTime is defined"""
@@ -232,7 +232,7 @@ def remove_func_acquisition_duration_field(
 def correct_for_bids_schema_validator(
     bids_dir: str,
     sub_list: list[str] | None = None,
-    session: str | None = None,
+    session: str = "",
     sess_list: list[str] | None = None,
 ):
     if sub_list is None:
