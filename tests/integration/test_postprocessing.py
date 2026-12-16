@@ -192,9 +192,6 @@ def test_postprocessing(
         host=xnat_host,
         session="",
         includesess=[session_clean1],
-        # TODO: Can I use the raw values here instead?
-        # TODO: The two subjects here are the same, make sure the tests still pass
-        # includesubj=[subject_clean1],
         includesubj=[subject_clean1, subject_clean2],
         skipsubj=[],
         skipsess=[],
