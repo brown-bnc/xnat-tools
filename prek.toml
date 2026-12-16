@@ -1,6 +1,6 @@
 default_language_version.python = "python3"
 
-# Prek built-in default checks
+# Pre-k built-in default checks
 [[repos]]
 repo = "builtin"
 hooks = [
