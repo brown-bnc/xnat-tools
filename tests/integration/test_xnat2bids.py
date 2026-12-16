@@ -67,7 +67,7 @@ def test_xnat2bids(xnat_user, xnat_password, xnat_bids_root, demodat_session):
     for d in exports_subdirs:
         series_desc = os.path.basename(d)
         for f in d.iterdir():
-            dataset = pydicom.dcmread(os.path.join(d, f))
+            dataset = pydicom.dcmread(f)
             idx = series_idx(f)
 
             assert str(idx) not in skipseq
@@ -111,7 +111,7 @@ def test_xnat2bids_export_only(xnat_user, xnat_password, xnat_bids_root, demodat
     for d in exports_subdirs:
         series_desc = os.path.basename(d)
         for f in d.iterdir():
-            dataset = pydicom.dcmread(os.path.join(d, f))
+            dataset = pydicom.dcmread(f)
             idx = series_idx(f)
 
             assert str(idx) not in skipseq
@@ -146,19 +146,20 @@ def test_xnat2bids_skip_export(xnat_user, xnat_password, xnat_bids_root, demodat
         bids_dir / "fmap" / "sub-005_ses-session1_acq-diffSE_dir-ap_epi.json",
         bids_dir / "fmap" / "sub-005_ses-session1_acq-diffSE_dir-pa_epi.json",
     ]
+
+    # NOTE: IntendedFor entries are strings stored in the BIDS JSON, not filesystem paths
     bold_intendedfor = [
-        bids_dir / "func" / "sub-005_ses-session1_task-checks_run-02_bold.nii.gz",
-        bids_dir / "func" / "sub-005_ses-session1_task-resting_bold.nii.gz",
-        bids_dir / "func" / "sub-005_ses-session1_task-motionloc_bold.nii.gz",
-        bids_dir / "func" / "sub-005_ses-session1_task-checks_run-01_bold.nii.gz",
+        "ses-session1/func/sub-005_ses-session1_task-checks_run-02_bold.nii.gz",
+        "ses-session1/func/sub-005_ses-session1_task-resting_bold.nii.gz",
+        "ses-session1/func/sub-005_ses-session1_task-motionloc_bold.nii.gz",
+        "ses-session1/func/sub-005_ses-session1_task-checks_run-01_bold.nii.gz",
     ]
     diff_intendedfor = [
-        bids_dir / "dwi" / "sub-005_ses-session1_acq-b1500_dir-ap_sbref.nii.gz",
-        bids_dir / "dwi" / "sub-005_ses-session1_acq-b1500_dir-ap_dwi.nii.gz",
-        bids_dir / "dwi" / "sub-005_ses-session1_acq-b1500_dir-pa_sbref.nii.gz",
-        bids_dir / "dwi" / "sub-005_ses-session1_acq-b1500_dir-pa_dwi.nii.gz",
+        "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-ap_sbref.nii.gz",
+        "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-ap_dwi.nii.gz",
+        "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-pa_sbref.nii.gz",
+        "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-pa_dwi.nii.gz",
     ]
-
     # Run xnat2bids
     run_app(
         xnat2bids,
@@ -236,7 +237,7 @@ def test_xnat2bids_correct_dicom_header(xnat_user, xnat_password, xnat_bids_root
     exports_subdirs = [d for d in exports_dir.iterdir() if d.is_dir()]
     for d in exports_subdirs:
         for f in d.iterdir():
-            dataset = pydicom.dcmread(os.path.join(d, f))
+            dataset = pydicom.dcmread(f)
             # first test if we successfully changed the Patient ID to "Anonymous"
             assert dataset.data_element("PatientID").value == "Anonymous"
             # then test that we did not change the Study Date to an invalid date

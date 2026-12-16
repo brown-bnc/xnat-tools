@@ -77,7 +77,7 @@ def test_heudiconv(xnat_bids_root, demodat_session):
 
     # ---------- Test for RuntimeError Heudiconv doesn't allow overwrite ----------
 
-    with pytest.raises(RuntimeError, match="No DICOM directories left"):
+    with pytest.raises(RuntimeError, match="Heudiconv failed"):
         run_app(run_heudiconv, heudiconv_default_args, catch_exceptions=False)
 
     # ---------- Test overwrite is working ----------
