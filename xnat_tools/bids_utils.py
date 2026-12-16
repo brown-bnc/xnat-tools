@@ -659,18 +659,6 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                     first_dicom = read_dicom_header(os.path.join(bids_scan_dir, dicom_files[0]))
 
                     # Frame count validation only applies to enhanced DICOMs with
-                    # per-frame functional group information.
-                    # if not hasattr(first_dicom, "PerFrameFunctionalGroupsSequence"):
-                    #     _logger.debug(
-                    #         f"Skipping frame count validation for {sequence_dir.name}: "
-                    #         "no PerFrameFunctionalGroupsSequence"
-                    #     )
-                    #     continue
-
-                    # TODO: Fix rhis bit
-                    foo = first_dicom.PerFrameFunctionalGroupsSequence
-                    bar = foo[0]
-
                     if "PerFrameFunctionalGroupsSequence" not in first_dicom:
                         _logger.debug(
                             f"Skipping frame count validation for {sequence_dir.name}: "
