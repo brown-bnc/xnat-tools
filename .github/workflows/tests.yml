@@ -126,6 +126,8 @@ jobs:
 
       - name: 🛠️ Set up mkdocs config
         run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
+        env:
+          VERSION: dev
 
       - name: 🏗️ Build Docs
         run: mkdocs build
