@@ -38,7 +38,7 @@ Set up your environment:
 ```bash
 uv venv
 source .venv/bin/activate
-uv pip install -e '.[dev]'
+uv sync
 ```
 
 ## Environment Variables for Local Development
@@ -113,7 +113,7 @@ To set up the hooks, run:
 
 ```shell
 # Install the dependencies
-uv pip install -e '.[dev,docs]'
+uv sync --extra docs
 # Setup the git hooks
 # NOTE: The -f flag will override any old hooks
 prek install -f

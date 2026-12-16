@@ -93,5 +93,5 @@ You should see your shell prompt change to reflect that the virtual environment 
 With your environment active, install your project’s dependencies:
 
 ```console
-uv pip install -e '.[dev, docs]'
+uv sync --extra docs
 ```

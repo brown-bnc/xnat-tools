@@ -12,18 +12,15 @@ hooks = [
 
 # Ty (typechecking)
 [[repos]]
-repo = "local"
-hooks = [
-  { id = "ty", name = "ty", language = "system", entry = "uv run ty check",  types = ["python"],pass_filenames = false },
-]
+repo = "https://github.com/astral-sh/ty-pre-commit"
+rev = "v1.4.0"
+hooks = [{ id = "ty" }]
 
 # Ruff (formatting and linting)
 [[repos]]
-repo = "local"
-hooks = [
-  { id = "ruff-check", name = "ruff check", language = "system", entry = "uv run ruff check --fix", types = ["python"] },
-  { id = "ruff-format", name = "ruff format", language = "system", entry = "uv run ruff format", types = ["python"] },
-]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "v0.17.5"
+hooks = [{ id = "ruff-check", args = ["--fix"] },{ id = "ruff-format" }]
 
 # Regenerate CLI docs when a CLI entrypoint changes
 [[repos]]
