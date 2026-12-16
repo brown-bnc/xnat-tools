@@ -27,7 +27,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: 📥 Install docs dependencies
-        run: uv sync --locked --no-dev --extra docs
+        run: uv sync --locked --no-dev --group docs
 
       - name: 🛠️ Set up mkdocs config
         run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
