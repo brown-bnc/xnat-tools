@@ -1545,15 +1545,6 @@ wheels = [
 ]
 
 [[package]]
-name = "types-pydicom"
-version = "3.0.0.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c1/49/53dfeb7991d218020244ec9876fbd904c43cbd03d4b475dfbf96f55c5aac/types_pydicom-3.0.0.0.tar.gz", hash = "sha256:1e44380c899e22842cb300ba13aa28623bacef5ac078f2d613691885360c6bc0", size = 105019, upload-time = "2024-09-08T23:15:57.749Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/54/a964eaa9b1308884dd3140b1ea2cda14c5519b89cdc94e39e8f40395bbbc/types_pydicom-3.0.0.0-py3-none-any.whl", hash = "sha256:03634ecaf30765606ab0abdee9e743076f76bdb69bbca8712626996b4c29c2e8", size = 78560, upload-time = "2024-09-08T23:15:56.564Z" },
-]
-
-[[package]]
 name = "types-pytz"
 version = "2026.6.0.20261031"
 source = { registry = "https://pypi.org/simple" }
@@ -1690,7 +1681,6 @@ dev = [
     { name = "responses" },
     { name = "ruff" },
     { name = "ty" },
-    { name = "types-pydicom" },
     { name = "types-requests" },
 ]
 docs = [
@@ -1725,7 +1715,6 @@ requires-dist = [
     { name = "spec2nii", specifier = ">=0.8.0" },
     { name = "ty", marker = "extra == 'dev'", specifier = ">=1.4.0,<2" },
     { name = "typer", specifier = ">=0.15.2" },
-    { name = "types-pydicom", marker = "extra == 'dev'", specifier = ">=3.0.0.0,<3.1" },
     { name = "types-requests", marker = "extra == 'dev'", specifier = ">=2.33.0,<3" },
 ]
 provides-extras = ["dev", "docs"]
