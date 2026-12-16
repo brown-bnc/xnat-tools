@@ -20,22 +20,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 🐍 Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version-file: "pyproject.toml"
-
-      - name: 🔖 Get package version
-        id: version
-        run: echo "version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')" >> "$GITHUB_OUTPUT"
-
       - name: ☀️ Setup UV
         uses: astral-sh/setup-uv@v7
 
+      - name: 🔖 Get package version
+        id: version
+        run: echo "version=$(uv version --short)" >> "$GITHUB_OUTPUT"
+
       - name: 📥 Install docs dependencies
-        run: uv pip install .[docs]
-        env:
-          UV_SYSTEM_PYTHON: 1
+        run: uv sync --locked --no-dev --extra docs
 
       - name: 🛠️ Set up mkdocs config
         run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
@@ -43,7 +36,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version}}
 
       - name: 🔄️ Sync Docs Versions
-        run: mkdocs-versioning sync
+        run: uv run mkdocs-versioning sync
 
       - name: 🧹 Clean Old Docs
         run: |
@@ -51,10 +44,10 @@ jobs:
           rm -rf ./site/.git/
 
       - name: 🏗️ Build Docs
-        run: mkdocs build
+        run: uv run mkdocs build
 
       - name: 🤖 Set up Git user
         uses: fregante/setup-git-user@v2
 
       - name: 🚀 Deploy Docs
-        run: mkdocs-versioning -v deploy
+        run: uv run mkdocs-versioning -v deploy

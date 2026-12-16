@@ -146,22 +146,22 @@ export VERSION=dev
 (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
 mkdir site
 #bring contents from gh-pages branch
-mkdocs-versioning sync
+uv run mkdocs-versioning sync
 #clean dev environment and problematic .git folder
 rm -rf ./site/dev/
 rm -rf ./site/.git/
 #build docs
-mkdocs build
+uv run mkdocs build
 ```
 
 To serve locally:
 ```
-mkdocs serve
+uv run mkdocs serve
 ```
 
 To deploy:
 ```
-mkdocs-versioning -v deploy
+uv run mkdocs-versioning -v deploy
 ```
 
 ⚠ After deployment, `mkdocs` prints
