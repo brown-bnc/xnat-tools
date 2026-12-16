@@ -113,7 +113,7 @@ To set up the hooks, run:
 
 ```shell
 # Install the dependencies
-uv sync --extra docs
+uv sync --group docs
 # Setup the git hooks
 # NOTE: The -f flag will override any old hooks
 prek install -f

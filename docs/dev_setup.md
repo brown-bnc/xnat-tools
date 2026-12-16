@@ -93,5 +93,5 @@ You should see your shell prompt change to reflect that the virtual environment 
 With your environment active, install your project’s dependencies:
 
 ```console
-uv sync --extra docs
+uv sync --group docs
 ```
