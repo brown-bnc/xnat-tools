@@ -63,15 +63,19 @@ def test_filter_scan_seqlist_discontinuity():
     assert result == expected_result
 
 
-def test_fetch_proj_subj_sess(xnat_host, xnat_user, xnat_password):
-    session = "XNAT_E00152"
-    session_suffix = "-1"
+def test_fetch_proj_subj_sess(test_session, xnat_host, xnat_user, xnat_password):
+    test_session_data, _, _ = test_session
+    test_project, test_subject, test_session_id, test_session_suffix = test_session_data
 
     connection = establish_connection(xnat_user, xnat_password)
     project, subject, session_suffix = get_project_subject_session(
-        connection, xnat_host, session, session_suffix
+        connection,
+        xnat_host,
+        test_session_id,
+        # NOTE: Testing with -1 ensures the label-parsing works correctly
+        "-1",
     )
 
-    assert project == "BNC_DEMODAT"
-    assert subject == "005"
-    assert session_suffix == "SESSION2"
+    assert project == test_project
+    assert subject == test_subject
+    assert session_suffix == test_session_suffix
