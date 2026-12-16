@@ -65,7 +65,7 @@ def demodat_session():
 
     project = "BNC_XNATTEST"
     subject = "005"
-    id = "XNAT_E00114"
+    id = "XNAT_E03533"
     suffix = "SESSION1"
 
     return Session(project, subject, id, suffix)
@@ -77,7 +77,7 @@ def demodat_session2():
 
     project = "BNC_XNATTEST"
     subject = "005"
-    id = "XNAT_E00152"
+    id = "XNAT_E03534"
     suffix = "SESSION2"
 
     return Session(project, subject, id, suffix)
