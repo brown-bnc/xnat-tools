@@ -1,15 +1,8 @@
-import glob
-import os
-import shlex
+import pytest
 
-from typer.testing import CliRunner
-
-from tests.helpers import reset_directory, series_idx
+from tests.helpers import reset_directory, run_app, series_idx
 from xnat_tools.dicom_export import app as export_app
-from xnat_tools.dicom_export import dicom_export
 from xnat_tools.run_heudiconv import app as heudi_app
-
-runner = CliRunner()
 
 
 def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demodat_session):
@@ -18,92 +11,54 @@ def test_dicom_export(xnat_user, xnat_password, xnat_bids_root, xnat_host, demod
     # Reset the xnat_bids_root directory
     reset_directory(xnat_bids_root)
 
-    # Define target session
-    project, subject, session, session_suffix = demodat_session
-    # TODO: Why is this using a different session suffix ?
-    # TODO: I can't seem to find it on xnat in the first place?
-    # TODO: Can we use the other suffix instead?
-    # session_suffix = os.environ.get("XNAT_SESSION_SUFFIX", "-1")
-
-    # ***************************************************************************
-    # Test for successful execution
-    # Here we call the function directly. Note, that at the moment, when calling
-    # the function, the default values are not correct.
-    # See https://github.com/tiangolo/typer/issues/106
-    # ***************************************************************************
-
-    p, s, ss = dicom_export(
-        session,
-        xnat_bids_root,
-        user=xnat_user,
-        password=xnat_password,
-        host=xnat_host,
-        session_suffix=session_suffix,
-        bidsmap_file="",
-        includeseq=["10"],
-        skipseq=[],
-        log_id="pytest",
-        verbose=0,
-        overwrite=False,
-        validate_frames=False,
-        correct_dicoms_config="",
+    # Define target session data
+    session_id = demodat_session.id
+    # TODO: Build this off of the session fixture instead of hard-coding
+    export_dir = (
+        xnat_bids_root / "bnc" / "study-xnattest" / "xnat-export" / "sub-005" / "sess-session1"
     )
 
-    assert p == project
-    assert s == subject
-    assert ss == "session1"
+    # ---------- Test for successful execution ----------
 
-    filepath = glob.glob(f"{xnat_bids_root}/*/study-*/xnat-export/sub-*/ses-{ss}")[0]
+    run_app(
+        export_app,
+        f"{session_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password}"
+        f"-S {demodat_session.suffix} -i 10",
+    )
+    assert any(export_dir.glob("*/*.IMA")) or any(export_dir.glob("*/*.dcm"))
 
-    assert len(glob.glob(f"{filepath}/*/*.IMA")) > 0 or len(glob.glob(f"{filepath}/*/*.dcm")) > 0
-    subdirs = [f.path for f in os.scandir(filepath) if f.is_dir()]
-
+    subdirs = [d for d in export_dir.iterdir() if d.is_dir()]
     assert len(subdirs) == 1
     for d in subdirs:
-        for f in os.listdir(d):
+        for f in d.iterdir():
             idx = series_idx(f)
             assert idx == "10"
 
-    # ***************************************************************************
-    # Test that default overwrite flag is NOT wiping the xnat-export directory
-    # Here we test using typer's CLIRunner
-    # ***************************************************************************
+    # ---------- Test that default overwrite flag is NOT wiping the xnat-export directory ----------
 
-    export_cmd = shlex.split(
-        f"{session} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -i 8 -v"
+    run_app(
+        export_app,
+        f"{session_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -i 8 -v",
     )
-    print("Running dicom_export application:")
-    r = runner.invoke(export_app, export_cmd)
-    print(r.stdout)
 
-    filepath = glob.glob(f"{xnat_bids_root}/*/study-*/xnat-export/sub-*/ses-{ss}")[0]
-    subdirs = [f.path for f in os.scandir(filepath) if f.is_dir()]
-
+    subdirs = [d for d in export_dir.iterdir() if d.is_dir()]
     assert len(subdirs) == 2
-
     for d in subdirs:
-        for f in os.listdir(d):
+        for f in d.iterdir():
             idx = series_idx(f)
             assert idx in ["8", "10"]
 
-    # # ***************************************************************************
-    # # Test that overwrite flag is wiping the xnat-export directory
-    # # ***************************************************************************
+    # ---------- Test that overwrite flag is wiping the xnat-export directory ----------
 
-    export_cmd = shlex.split(
-        f"{session} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -v -i 10 --overwrite"
+    run_app(
+        export_app,
+        f"{session_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password}-v -i 10 --overwrite",
     )
-    print("Running dicom_export application:")
-    r = runner.invoke(export_app, export_cmd)
-    print(r.stdout)
 
-    filepath = glob.glob(f"{xnat_bids_root}/*/study-*/xnat-export/sub-*/ses-{ss}")[0]
-    subdirs = [f.path for f in os.scandir(filepath) if f.is_dir()]
-
+    subdirs = [d for d in export_dir.iterdir() if d.is_dir()]
     assert len(subdirs) == 1
-
     for d in subdirs:
-        for f in os.listdir(d):
+        for f in d.iterdir():
             idx = series_idx(f)
             assert idx == "10"
 
@@ -115,57 +70,34 @@ def test_heudiconv(xnat_bids_root, demodat_session):
     # TODO #186: This test relies on the previous test (test_dicom_export) seeding the
     # TODO #186: xnat_bids_root directory. This needs to seed its own dicom export to be independent
 
-    # Run run_heudiconv
-    project, subject, _, session_suffix = demodat_session
-    run_heudiconv_cmd = shlex.split(
-        f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix}"
+    # Define target session data
+    project = demodat_session.project
+    subject = demodat_session.subject
+    session_suffix = demodat_session.suffix
+    session_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids" / "sub-005" / "sess-session1"
+
+    # ---------- Test for successful execution ----------
+
+    run_app(
+        heudi_app,
+        f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix}",
     )
-    print("Running run_heudiconv application:")
-    r = runner.invoke(heudi_app, run_heudiconv_cmd)
-    print(r.stdout)
 
-    # ***************************************************************************
-    # Test for successful execution
-    # ***************************************************************************
+    assert any(session_dir.glob("*/*.json")) or any(session_dir.glob("*/*.nii.gz"))
 
-    try:
-        filepath = glob.glob(f"{xnat_bids_root}/*/study-*/bids/sub-*/ses-{session_suffix}")[0]
-    except Exception:
-        cmd = f"ls {xnat_bids_root}/bnc/study-demodat/bids/sub-005/ses-session1"
-        os.system(cmd)
-        print(
-            "Index error at: ",
-            glob.glob(f"{xnat_bids_root}/*/study-*/bids/sub-*/ses-{session_suffix}"),
+    # ---------- Test for RuntimeError Heudiconv doesn't allow overwrite ----------
+
+    with pytest.raises(RuntimeError, match="No DICOM directories left"):
+        run_app(
+            heudi_app,
+            f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix}",
+            catch_exceptions=False,
         )
 
-    assert r.exit_code == 0
+    # ---------- Test overwrite is working ----------
 
-    assert (
-        len(glob.glob(f"{filepath}/*/*.json")) > 0 or len(glob.glob(f"{filepath}/*/*.nii.gz")) > 0
+    run_app(
+        heudi_app,
+        f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix} --overwrite",
+        catch_exceptions=False,
     )
-
-    # # ***************************************************************************
-    # # Test for RuntimeError Heudiconv doesn't allow overwrite
-    # # ***************************************************************************
-
-    run_heudiconv_cmd = shlex.split(
-        f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix}"
-    )
-    print("Running run_heudiconv application:")
-    r = runner.invoke(heudi_app, run_heudiconv_cmd)
-    print(r.stdout)
-
-    assert r.exit_code == 1
-
-    # # ***************************************************************************
-    # # Test overwrite is working
-    # # ***************************************************************************
-
-    run_heudiconv_cmd = shlex.split(
-        f"{project} {subject} {xnat_bids_root} --session-suffix {session_suffix} --overwrite"
-    )
-    print("Running run_heudiconv application:")
-    r = runner.invoke(heudi_app, run_heudiconv_cmd)
-    print(r.stdout)
-
-    assert r.exit_code == 0

@@ -1,25 +1,32 @@
 import shutil
+import sys
 from pathlib import Path
 
+import typer
+from typer.testing import CliRunner
 
-# TODO: This should take a path too so we can check the extension
-def series_idx(f):
-    """Return series index from filename"""
-    ext = f.split(".")[-1]
-    if ext == "dcm":
-        return f.split("-")[1]
-    elif ext == "IMA":
-        return f.split(".")[3]
-    else:
-        return 0
+runner = CliRunner()
 
 
-# def series_idx(f: Path):
-#     if f.suffix == ".dcm":
-#         return f.name.split("-")[1]
-#     elif f.suffix == ".IMA":
-#         return f.name.split(".")[3]
-#     return 0
+def run_app(app: typer.Typer, *args, **kwargs):
+    """Runs the typer app with relevant logging and assertions"""
+
+    print(f"Running {typer.main.get_command(app).name} application:")
+    r = runner.invoke(app, *args, **kwargs)
+    print(r.stdout, file=sys.stdout)
+    print(r.stderr, file=sys.stderr)
+
+    assert r.exit_code == 0
+
+    return r
+
+
+def series_idx(f: Path):
+    if f.suffix == ".dcm":
+        return f.name.split("-")[1]
+    elif f.suffix == ".IMA":
+        return f.name.split(".")[3]
+    return 0
 
 
 def reset_directory(path: Path):

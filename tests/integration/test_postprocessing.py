@@ -42,6 +42,7 @@ def test_postprocessing(
     print(r.stdout)
 
     # Define target files
+    # TODO: Build these off of the session fixture instead of hard-coding
     bids_dir = xnat_bids_root / "bnc" / "study-xnattest" / "bids"
 
     session1_fmaps_dir = bids_dir / "sub-005" / "ses-session1" / "fmap"
