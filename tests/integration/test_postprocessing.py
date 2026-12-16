@@ -89,19 +89,7 @@ def test_postprocessing(
 
     # ---------- Test all sessions with no override ----------
 
-    bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        session="",
-        includesess=[],
-        includesubj=[],
-        skipsubj=[],
-        skipsess=[],
-        log_file="",
-        verbose=0,
-        overwrite=False,
-    )
+    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host)
 
     # Verify IntendedFor field across all fieldmaps are populated.
     for fmap in all_fieldmaps:
@@ -113,19 +101,7 @@ def test_postprocessing(
     override = "test string"
     set_intendedfor_keys(all_fieldmaps, override)
 
-    bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        session="",
-        includesess=[],
-        includesubj=[],
-        skipsubj=[],
-        skipsess=[],
-        log_file="",
-        verbose=0,
-        overwrite=False,
-    )
+    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host)
 
     # Verify IntendedFor field across all fieldmaps are still the test string.
     for fmap in all_fieldmaps:
@@ -133,19 +109,7 @@ def test_postprocessing(
 
     # ---------- Test all sessions with --overwrite flag ----------
 
-    bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        session="",
-        includesess=[],
-        includesubj=[],
-        skipsubj=[],
-        skipsess=[],
-        log_file="",
-        verbose=0,
-        overwrite=True,
-    )
+    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host, {"overwrite": True})
 
     # Verify IntendedFor field across all fieldmaps are overwritten back to their original.
     for fmap in all_fieldmaps:
@@ -157,19 +121,7 @@ def test_postprocessing(
     remove_intendedfor_keys(all_fieldmaps)
 
     # Run post-processing, skipping subject 005.
-    bids_postprocess(
-        bids_dir,
-        xnat_user,
-        xnat_password,
-        session="",
-        includesess=[],
-        includesubj=[],
-        skipsubj=["005"],
-        skipsess=[],
-        log_file="",
-        verbose=0,
-        overwrite=False,
-    )
+    run_bids_postprocess(bids_dir, xnat_user, xnat_password, xnat_host, {"skipsubj": ["005"]})
 
     # Verify IntendedFor field across all fieldmaps is missing
     for fmap in all_fieldmaps:
@@ -177,19 +129,12 @@ def test_postprocessing(
 
     # ---------- Test including session1 and subject005 ----------
 
-    bids_postprocess(
+    run_bids_postprocess(
         bids_dir,
         xnat_user,
         xnat_password,
-        host=xnat_host,
-        session="",
-        includesess=["session1"],
-        includesubj=["005"],
-        skipsubj=[],
-        skipsess=[],
-        log_file="",
-        verbose=0,
-        overwrite=False,
+        xnat_host,
+        {"includesess": ["session1"], "includesubj": ["005"]},
     )
 
     # Verify session1 bold fmaps have been processed.
@@ -204,19 +149,12 @@ def test_postprocessing(
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
 
-    bids_postprocess(
+    run_bids_postprocess(
         bids_dir,
         xnat_user,
         xnat_password,
-        host=xnat_host,
-        session="",
-        includesess=[],
-        includesubj=["005"],
-        skipsubj=[],
-        skipsess=["session2"],
-        log_file="",
-        verbose=0,
-        overwrite=False,
+        xnat_host,
+        {"skipsess": ["session2"], "includesubj": ["005"]},
     )
 
     # Verify session1 bold fmaps have been processed.
@@ -231,19 +169,12 @@ def test_postprocessing(
     # Reset IntendedFor key from all fieldmaps.
     remove_intendedfor_keys(all_fieldmaps)
 
-    bids_postprocess(
+    run_bids_postprocess(
         bids_dir,
         xnat_user,
         xnat_password,
-        host=xnat_host,
-        session="XNAT_E00114",
-        includesess=[],
-        includesubj=[],
-        skipsubj=[],
-        skipsess=[],
-        log_file="",
-        verbose=0,
-        overwrite=False,
+        xnat_host,
+        {"session": subj5_session},
     )
 
     # Verify session1 bold fmaps have been processed.
@@ -260,6 +191,27 @@ def test_postprocessing(
 
 
 # -------------------- HELPERS --------------------
+
+
+def run_bids_postprocess(
+    bids_dir: Path, user: str, password: str, host: str, options: dict | None = None
+):
+    """Calls the bids_postprocess method with some pre-defined defaults"""
+
+    kwargs = {
+        # Assign default options
+        "session": "",
+        "includesess": [],
+        "includesubj": [],
+        "skipsubj": [],
+        "skipsess": [],
+        "log_file": "",
+        "verbose": 0,
+        "overwrite": False,
+        # Assign custom overrides
+        **(options or {}),
+    }
+    return bids_postprocess(str(bids_dir), user, password, host=host, **kwargs)
 
 
 def read_json_sidecar(json_file: Path) -> dict:
