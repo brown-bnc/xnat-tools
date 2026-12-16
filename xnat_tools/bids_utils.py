@@ -639,7 +639,6 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                 continue
 
             bids_scan_dir = sequence_dir.path
-
             with os.scandir(bids_scan_dir) as sequence_dirs:
                 dicom_files = sorted(
                     [
@@ -667,6 +666,11 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                     #         "no PerFrameFunctionalGroupsSequence"
                     #     )
                     #     continue
+
+                    # TODO: Fix rhis bit
+                    foo = first_dicom.PerFrameFunctionalGroupsSequence
+                    bar = foo[0]
+
                     if "PerFrameFunctionalGroupsSequence" not in first_dicom:
                         _logger.debug(
                             f"Skipping frame count validation for {sequence_dir.name}: "
