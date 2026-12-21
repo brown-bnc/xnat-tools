@@ -74,4 +74,4 @@ def assert_intendedfor_processed(fmaps: list[Path], expected: list[str]):
 
 def assert_intendedfor_not_processed(fmaps: list[Path]):
     for fmap in fmaps:
-        assert read_intendedfor_key(fmap) is None
+        assert "IntendedFor" not in read_json_sidecar(fmap)
