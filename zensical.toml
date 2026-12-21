@@ -1,10 +1,3 @@
-# TODO: The documentation still references MkDocs and needs a follow-up update:
-#   - docs/code_standards.md, "Documentation" section: mkdocs-versioning, rendering
-#     mkdocs.yml from a template, `mkdocs build/serve`, `mkdocs-versioning deploy`,
-#     and the gh-deploy URL warning.
-#   - docs/version_selection.md is orphaned (versioned docs were dropped in the
-#     move to Zensical).
-
 [project]
 site_name = "XNAT Tools"
 site_description = "Documentation for the xnat-tools model"
