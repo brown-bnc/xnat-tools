@@ -1,4 +1,4 @@
-## Setting Up your Development Environment
+# Setting Up your Development Environment
 
 This instructions are for MacOS, while they should roughly be the same for Windows and Linux, they are untested in those environments:
 
@@ -6,22 +6,19 @@ This instructions are for MacOS, while they should roughly be the same for Windo
 
 [Homebrew](https://brew.sh) is a popular package manager for MacOS. It can be installed as follows:
 
-```
+```shell
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
 ```
 
 [Chocolatey](https://chocolatey.org) is a popular package manager for Windows. To install, run the following from a priviledged powershell prompt:
 
-
-```
+```powershell
 Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
 ```
 
-
-
 ## 2. PYENV
 
-### Installation
+### Installation (PYENV)
 
 [`pyenv`](https://github.com/pyenv/pyenv) allows you to run and manage multiple versions of Python, all in isolations from your system's Python.
 If this is your first time using `pyenv` you can learn more about isuing it in [this blog post](https://realpython.com/intro-to-pyenv/#exploring-pyenv-commands)
@@ -30,8 +27,8 @@ If this is your first time using `pyenv` you can learn more about isuing it in [
 
 Append `pyenv init` to bash's profile
 
-```
-$ echo -e 'if command -v pyenv 1>/dev/null 2>&1; then\n eval "$(pyenv init -)"\nfi' >> ~/.bash_profile
+```console
+echo -e 'if command -v pyenv 1>/dev/null 2>&1; then\n eval "$(pyenv init -)"\nfi' >> ~/.bash_profile
 ```
 
 And restart your SHELL
@@ -66,7 +63,7 @@ This will create a hidden file `.python-version` in the current directory.
 
 [PIPX](https://github.com/pipxproject/pipx) allows you to install Python (and Ruby) CLI utilities in their own environment, without contaminating your global environment
 
-### Installation
+### Installation (PIPX)
 
 `python -m pip install pipx`
 
@@ -95,6 +92,6 @@ You should see your shell prompt change to reflect that the virtual environment 
 
 With your environment active, install your project’s dependencies:
 
-```
+```console
 uv pip install -e '.[dev, docs]'
 ```
