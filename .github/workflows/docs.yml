@@ -18,6 +18,8 @@ permissions:
 jobs:
   docs:
     name: 📝 Publish Documentation
+    # NOTE: Ensure we only ever publish the documentation from main
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
