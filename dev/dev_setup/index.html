@@ -699,6 +699,8 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
@@ -741,23 +743,14 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#setting-up-your-development-environment" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Setting Up your Development Environment
-      
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#1-package-manager" class="md-nav__link">
@@ -783,10 +776,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
+  <a href="#installation-pyenv" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installation
+        Installation (PYENV)
       
     </span>
   </a>
@@ -866,10 +859,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#installation_1" class="md-nav__link">
+  <a href="#installation-pipx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installation
+        Installation (PIPX)
       
     </span>
   </a>
@@ -894,7 +887,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#installation_2" class="md-nav__link">
+  <a href="#installation" class="md-nav__link">
     <span class="md-ellipsis">
       
         Installation
@@ -1008,23 +1001,14 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#setting-up-your-development-environment" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Setting Up your Development Environment
-      
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#1-package-manager" class="md-nav__link">
@@ -1050,10 +1034,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
+  <a href="#installation-pyenv" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installation
+        Installation (PYENV)
       
     </span>
   </a>
@@ -1133,10 +1117,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#installation_1" class="md-nav__link">
+  <a href="#installation-pipx" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Installation
+        Installation (PIPX)
       
     </span>
   </a>
@@ -1161,7 +1145,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#installation_2" class="md-nav__link">
+  <a href="#installation" class="md-nav__link">
     <span class="md-ellipsis">
       
         Installation
@@ -1204,26 +1188,24 @@
 
 
 
-  <h1>Setting Up</h1>
-
-<h2 id="setting-up-your-development-environment">Setting Up your Development Environment<a class="headerlink" href="#setting-up-your-development-environment" title="Permanent link">&para;</a></h2>
+<h1 id="setting-up-your-development-environment">Setting Up your Development Environment<a class="headerlink" href="#setting-up-your-development-environment" title="Permanent link">&para;</a></h1>
 <p>This instructions are for MacOS, while they should roughly be the same for Windows and Linux, they are untested in those environments:</p>
 <h2 id="1-package-manager">1. Package Manager<a class="headerlink" href="#1-package-manager" title="Permanent link">&para;</a></h2>
 <p><a href="https://brew.sh">Homebrew</a> is a popular package manager for MacOS. It can be installed as follows:</p>
-<div class="codehilite"><pre><span></span><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
+<div class="codehilite"><pre><span></span><code>/bin/bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/Homebrew/install/master/install.sh<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
 
 <p><a href="https://chocolatey.org">Chocolatey</a> is a popular package manager for Windows. To install, run the following from a priviledged powershell prompt:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">Set</span><span class="o">-</span><span class="n">ExecutionPolicy</span><span class="w"> </span><span class="n">Bypass</span><span class="w"> </span><span class="o">-</span><span class="n">Scope</span><span class="w"> </span><span class="n">Process</span><span class="w"> </span><span class="o">-</span><span class="n">Force</span><span class="p">;</span><span class="w"> </span><span class="p">[</span><span class="n">System</span><span class="o">.</span><span class="n">Net</span><span class="o">.</span><span class="n">ServicePointManager</span><span class="p">]::</span><span class="n">SecurityProtocol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">System</span><span class="o">.</span><span class="n">Net</span><span class="o">.</span><span class="n">ServicePointManager</span><span class="p">]::</span><span class="n">SecurityProtocol</span><span class="w"> </span><span class="o">-</span><span class="n">bor</span><span class="w"> </span><span class="mi">3072</span><span class="p">;</span><span class="w"> </span><span class="n">iex</span><span class="w"> </span><span class="p">((</span><span class="n">New</span><span class="o">-</span><span class="nb nb-Type">Object</span><span class="w"> </span><span class="n">System</span><span class="o">.</span><span class="n">Net</span><span class="o">.</span><span class="n">WebClient</span><span class="p">)</span><span class="o">.</span><span class="n">DownloadString</span><span class="p">(</span><span class="s1">'https://chocolatey.org/install.ps1'</span><span class="p">))</span>
+<div class="codehilite"><pre><span></span><code><span class="nb">Set-ExecutionPolicy</span> <span class="n">Bypass</span> <span class="n">-Scope</span> <span class="k">Process</span> <span class="n">-Force</span><span class="p">;</span> <span class="no">[System.Net.ServicePointManager]</span><span class="p">::</span><span class="n">SecurityProtocol</span> <span class="p">=</span> <span class="no">[System.Net.ServicePointManager]</span><span class="p">::</span><span class="n">SecurityProtocol</span> <span class="o">-bor</span> <span class="n">3072</span><span class="p">;</span> <span class="nb">iex </span><span class="p">((</span><span class="nb">New-Object</span> <span class="n">System</span><span class="p">.</span><span class="n">Net</span><span class="p">.</span><span class="n">WebClient</span><span class="p">).</span><span class="n">DownloadString</span><span class="p">(</span><span class="s1">'https://chocolatey.org/install.ps1'</span><span class="p">))</span>
 </code></pre></div>
 
 <h2 id="2-pyenv">2. PYENV<a class="headerlink" href="#2-pyenv" title="Permanent link">&para;</a></h2>
-<h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
+<h3 id="installation-pyenv">Installation (PYENV)<a class="headerlink" href="#installation-pyenv" title="Permanent link">&para;</a></h3>
 <p><a href="https://github.com/pyenv/pyenv"><code>pyenv</code></a> allows you to run and manage multiple versions of Python, all in isolations from your system's Python.
 If this is your first time using <code>pyenv</code> you can learn more about isuing it in <a href="https://realpython.com/intro-to-pyenv/#exploring-pyenv-commands">this blog post</a></p>
 <p><code>brew install pyenv</code></p>
 <p>Append <code>pyenv init</code> to bash's profile</p>
-<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>-e<span class="w"> </span><span class="s1">'if command -v pyenv 1&gt;/dev/null 2&gt;&amp;1; then\n eval "$(pyenv init -)"\nfi'</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bash_profile
+<div class="codehilite"><pre><span></span><code><span class="go">echo -e 'if command -v pyenv 1&gt;/dev/null 2&gt;&amp;1; then\n eval "$(pyenv init -)"\nfi' &gt;&gt; ~/.bash_profile</span>
 </code></pre></div>
 
 <p>And restart your SHELL</p>
@@ -1242,11 +1224,11 @@ If this is your first time using <code>pyenv</code> you can learn more about isu
 <p>This will create a hidden file <code>.python-version</code> in the current directory.</p>
 <h2 id="3-pipx">3. PIPX<a class="headerlink" href="#3-pipx" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/pipxproject/pipx">PIPX</a> allows you to install Python (and Ruby) CLI utilities in their own environment, without contaminating your global environment</p>
-<h3 id="installation_1">Installation<a class="headerlink" href="#installation_1" title="Permanent link">&para;</a></h3>
+<h3 id="installation-pipx">Installation (PIPX)<a class="headerlink" href="#installation-pipx" title="Permanent link">&para;</a></h3>
 <p><code>python -m pip install pipx</code></p>
 <h2 id="5-uv">5. uv<a class="headerlink" href="#5-uv" title="Permanent link">&para;</a></h2>
 <p><a href="https://docs.astral.sh/uv/"><code>uv</code></a> is a fast and user-friendly Python package manager and dependency resolver. It also simplifies creating and managing virtual environments.</p>
-<h3 id="installation_2">Installation<a class="headerlink" href="#installation_2" title="Permanent link">&para;</a></h3>
+<h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
 <p>We recommend installing <code>uv</code> using <code>pipx</code> to keep it isolated:</p>
 <div class="codehilite"><pre><span></span><code>pipx<span class="w"> </span>install<span class="w"> </span>uv
 </code></pre></div>
@@ -1259,7 +1241,7 @@ If this is your first time using <code>pyenv</code> you can learn more about isu
 <p>You should see your shell prompt change to reflect that the virtual environment is active.</p>
 <h3 id="installing-dependencies">Installing Dependencies<a class="headerlink" href="#installing-dependencies" title="Permanent link">&para;</a></h3>
 <p>With your environment active, install your project’s dependencies:</p>
-<div class="codehilite"><pre><span></span><code>uv pip install -e '.[dev, docs]'
+<div class="codehilite"><pre><span></span><code><span class="go">uv pip install -e '.[dev, docs]'</span>
 </code></pre></div>
 
 
