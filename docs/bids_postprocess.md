@@ -29,7 +29,7 @@ $ bids_postprocess [OPTIONS] {bids_experiment_dir}
 * `-k, --skipsess <list[str]>`: Skip this session, this flag can be specified multiple times
 * `--log-file <str>`: File to send logs to
 * `-v, --verbose`: Verbosity level. This flag can be specified multiple times to increase verbosity  [default: 0]
-* `--overwrite`: Inititate BIDS post-processing on all subjects located at the specified BIDS             directory, with intent to ovewrite existing data.
+* `--overwrite`: Initiate BIDS post-processing on all subjects located at the specified BIDS             directory, with intent to overwrite existing data.
 * `--install-completion`: Install completion for the current shell.
 * `--show-completion`: Show completion for the current shell, to copy it or customize the installation.
 * `--help`: Show this message and exit.
