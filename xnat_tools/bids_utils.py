@@ -18,11 +18,6 @@ from xnat_tools.xnat_utils import download, get
 
 _logger = logging.getLogger(__name__)
 
-# TODO: Add typer types to the utility functions
-# TODO: Prefer Path for directory/file paths
-
-# TODO: Add docstrings to the utility functions
-
 
 def insert_intended_for_fmap(
     bids_dir,
