@@ -117,23 +117,8 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 🐍 Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version-file: "pyproject.toml"
-
       - name: ☀️ Setup UV
-        uses: astral-sh/setup-uv@v7
-
-      - name: 📥 Install docs dependencies
-        run: uv pip install .[docs]
-        env:
-          UV_SYSTEM_PYTHON: 1
-
-      - name: 🛠️ Set up mkdocs config
-        run: (envsubst '${VERSION}' < mkdocs-template.yml) > mkdocs.yml
-        env:
-          VERSION: dev
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: 🏗️ Build Docs
-        run: mkdocs build
+        run: uv run --extra docs zensical build --clean --strict

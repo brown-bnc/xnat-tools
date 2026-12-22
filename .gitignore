@@ -83,7 +83,6 @@ venv.bak/
 
 # Documentation
 /site
-mkdocs.yml
 
 # Testing
 xnat2bids/

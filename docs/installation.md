@@ -27,9 +27,9 @@ Most users only need to interact with the command-line utilities provided by `xn
 
 Once `pipx` is installed you will need to install Heudiconv and xnat-tools as stand-alone applications as follows:
 
-```
+```shell
 pipx install heudiconv
-pipx install git+https://github.com/brown-bnc/xnat-tools.git@v{{ mdvars.version }}
+pipx install git+https://github.com/brown-bnc/xnat-tools.git@<version>
 ```
 
 The command above installs the latest tagged release of `xnat-tools`. If you want to install the development version (main branch) you can run:
@@ -42,8 +42,8 @@ pipx install git+https://github.com/brown-bnc/xnat-tools.git
 
 - A Tagged Release
 
-```
-pip install git+https://github.com/brown-bnc/xnat-tools.git@v{{ mdvars.version }}
+```shell
+pip install git+https://github.com/brown-bnc/xnat-tools.git@<version>
 ```
 
 - Development (Main branch)
@@ -66,6 +66,6 @@ uv pip install -e 'git+https://github.com/brown-bnc/xnat-tools.git'
 
 To install a specific, tagged release:
 
-```
-uv pip install -e 'git+https://github.com/brown-bnc/xnat-tools.git@v{{ mdvars.version }}'
+```shell
+uv pip install -e 'git+https://github.com/brown-bnc/xnat-tools.git@<version>'
 ```

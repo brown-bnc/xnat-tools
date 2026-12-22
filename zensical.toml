@@ -1,0 +1,24 @@
+[project]
+site_name = "XNAT Tools"
+site_url = "https://brown-bnc.github.io/xnat-tools/"
+repo_url = "https://github.com/brown-bnc/xnat-tools"
+nav = [
+  { "Getting Started" = [
+    { "Overview" = "index.md" },
+    { "Installation" = "installation.md" },
+  ] },
+  { "Usage" = [
+    { "Overview" = "usage_overview.md" },
+    { "xnat2bids" = "xnat2bids.md" },
+    { "xnat-dicom-export" = "dicom_export.md" },
+    { "xnat-heudiconv" = "run_heudiconv.md" },
+    { "bids-postprocess" = "bids_postprocess.md" },
+  ] },
+  { "Development" = [
+    { "Setting Up" = "dev_setup.md" },
+    { "Code standards" = "code_standards.md" },
+  ] },
+]
+
+[project.theme]
+variant = "modern"

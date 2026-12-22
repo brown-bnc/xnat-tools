@@ -14,15 +14,15 @@ hooks = [
 [[repos]]
 repo = "local"
 hooks = [
-  { id = "ty", name = "ty", language = "system", entry = "uv run ty check",  types = ["python"],pass_filenames = false },
+  { id = "ty", name = "ty", language = "system", entry = "uv run --frozen ty check",  types = ["python"],pass_filenames = false },
 ]
 
 # Ruff (formatting and linting)
 [[repos]]
 repo = "local"
 hooks = [
-  { id = "ruff-check", name = "ruff check", language = "system", entry = "uv run ruff check --fix", types = ["python"] },
-  { id = "ruff-format", name = "ruff format", language = "system", entry = "uv run ruff format", types = ["python"] },
+  { id = "ruff-check", name = "ruff check", language = "system", entry = "uv run --frozen ruff check --fix", types = ["python"] },
+  { id = "ruff-format", name = "ruff format", language = "system", entry = "uv run --frozen ruff format", types = ["python"] },
 ]
 
 # Regenerate CLI docs when a CLI entrypoint changes
@@ -35,4 +35,4 @@ language = "system"
 pass_filenames = false
 files = "^xnat_tools/(xnat2bids|dicom_export|run_heudiconv|bids_postprocess)\\.py$"
 # NOTE: Runs typer for the scripts and updates their corresponding CLI documentation
-entry = "sh -ec 'for t in xnat2bids dicom_export run_heudiconv bids_postprocess; do uv run python -m typer xnat_tools/$t.py utils docs --name $t --output docs/$t.md; done'"
+entry = "sh -ec 'for t in xnat2bids dicom_export run_heudiconv bids_postprocess; do uv run --frozen python -m typer xnat_tools/$t.py utils docs --name $t --output docs/$t.md; done'"
