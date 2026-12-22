@@ -72,7 +72,7 @@ def test_postprocessing(
         "ses-session1/dwi/sub-005_ses-session1_acq-b1500_dir-pa_dwi.nii.gz",
     ]
 
-    # Run xnat2bids against both session session
+    # Run xnat2bids against both sessions
     run_app(xnat2bids, f"{session1_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
     run_app(xnat2bids, f"{session2_id} {xnat_bids_root} -u {xnat_user} -p {xnat_password} -s 6")
 
