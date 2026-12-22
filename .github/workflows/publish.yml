@@ -37,18 +37,6 @@ jobs:
     outputs:
       version: ${{ steps.cz.outputs.version }}
 
-  documentation:
-    name: 📝 Publish Documentation
-    needs: release
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/docs.yml
-    with:
-      # NOTE: We need to build the newly created version
-      ref: v${{ needs.release.outputs.version }}
-
   docker:
     name: 🐳 Publish Docker Image
     runs-on: ubuntu-latest

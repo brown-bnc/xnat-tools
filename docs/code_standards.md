@@ -131,7 +131,7 @@ uv run prek run --all-files
 
 All functions and methods should have an up to date [google style docstring](https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html).  These docstrings are used to build xnat-tools's documentation website.  Additional prose can be added to the website by editing the appropriate markdown file in the `docs/` directory.
 
-We use [Zensical](https://zensical.org) to build the documentation, configured in `zensical.toml`. CI builds the docs on every pull request (with `--strict`) and deploys them to GitHub Pages on every push to `main` and on every release.
+We use [Zensical](https://zensical.org) to build the documentation, configured in `zensical.toml`. CI builds the docs on every pull request (with `--strict`) and deploys them to GitHub Pages on every push to `main`.
 
 To build locally:
 ```

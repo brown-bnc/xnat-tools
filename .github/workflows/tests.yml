@@ -118,7 +118,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: ☀️ Setup UV
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: 🏗️ Build Docs
         run: uv run --extra docs zensical build --clean --strict
