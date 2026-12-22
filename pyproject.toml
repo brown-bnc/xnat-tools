@@ -13,7 +13,6 @@ dependencies = [
     "pydicom==3.0.2",
     "pytest-mock>=3.8.2",
     "six>=1.16.0",
-    # TODO #198: Switch type library to ty
     "typer>=0.15.2",
     # TODO: Should this pin a major version instead? Minor?
     # TODO #195: Upgrade to v0.20.0
@@ -30,16 +29,17 @@ xnat2bids = "xnat_tools.xnat2bids:main"
 dev = [
     # TODO #193: Upgrade to v4
     "commitizen>=2.31.0,<3",
-    # TODO #198: Switch type library to ty
-    "mypy>=1.5.1,<2",
     "prek>=0.3.2,<1",
     "pytest>=9.0.3,<10",
     "python-dotenv>=1.2.2,<2",
     # TODO #193: Upgrade to v0.26
     "responses>=0.21.0,<0.22",
+    # NOTE: This must match the version of pandas itself
     # TODO #193: Upgrade to v3
     "pandas-stubs>=2.0.1.230501,<3",
     "ruff>=0.17.4,<1",
+    "ty>=1.4.0,<2",
+    "types-requests>=2.33.0,<3",
 ]
 
 docs = [
@@ -70,6 +70,4 @@ exclude=["site",]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
 
-[tool.mypy]
-strict_optional = false
-ignore_missing_imports = true
+[tool.ty]
