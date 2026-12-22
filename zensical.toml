@@ -1,10 +1,7 @@
 [project]
 site_name = "XNAT Tools"
-site_description = "Documentation for the xnat-tools model"
-site_url = "https://brown-bnc.github.io/xnat-tools"
-repo_name = "brown-bnc/xnat-tools"
+site_url = "https://brown-bnc.github.io/xnat-tools/"
 repo_url = "https://github.com/brown-bnc/xnat-tools"
-edit_uri = ""
 nav = [
   { "Getting Started" = [
     { "Overview" = "index.md" },
@@ -24,39 +21,4 @@ nav = [
 ]
 
 [project.theme]
-variant = "classic"
-features = [
-  "navigation.expand",
-  "navigation.instant",
-  "navigation.tabs",
-]
-
-[project.theme.palette]
-primary = "pink"
-
-[project.theme.icon]
-repo = "fontawesome/brands/github-alt"
-
-[project.extra]
-social = [
-  { icon = "fontawesome/brands/github-alt", link = "https://github.com/brown-bnc/xnat-tools" },
-]
-
-# NOTE: Bumped on release by commitizen (see `version_files` in pyproject.toml)
-[project.extra.mdvars]
-version = "2.3.2"
-
-[project.plugins.markdownextradata]
-
-[project.markdown_extensions]
-abbr = {}
-admonition = {}
-attr_list = {}
-def_list = {}
-footnotes = {}
-md_in_html = {}
-toc.permalink = true
-pymdownx.highlight.anchor_linenums = true
-pymdownx.highlight.line_spans = "__span"
-pymdownx.highlight.pygments_lang_class = true
-pymdownx.superfences = {}
+variant = "modern"
