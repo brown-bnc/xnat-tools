@@ -15,7 +15,7 @@ load_dotenv()
 def xnat_bids_root():
     """The root directory to store the bids data"""
 
-    return Path("xnat2bids")
+    return Path(__file__).parent / "xnat2bids"
 
 
 # -------------------- USER FIXTURES --------------------
