@@ -39,6 +39,8 @@ dev = [
     "pandas-stubs>=2.0.1.230501,<3",
     "ruff>=0.17.4,<1",
     "ty>=1.4.0,<2",
+    # NOTE: This must match the version of pydicom itself
+    "types-pydicom>=3.0.0.0,<3.1",
     "types-requests>=2.33.0,<3",
 ]
 
