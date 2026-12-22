@@ -52,7 +52,7 @@ packages = ["xnat_tools"]
 [tool.commitizen]
 version = "2.3.2"
 tag_format = "v$version"
-version_files = ["pyproject.toml:version"]
+version_files = ["pyproject.toml:version", "xnat_tools/__init__.py"]
 
 [tool.ruff]
 line-length = 100
