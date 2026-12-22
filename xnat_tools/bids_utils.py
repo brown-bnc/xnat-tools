@@ -26,7 +26,7 @@ def insert_intended_for_fmap(
     sess_list=[],
     overwrite=False,
 ):
-    """Insert the IntendedFor field to JSON sidecart for fieldmap data"""
+    """Insert the IntendedFor field to JSON sidecarfor fieldmap data"""
 
     for subj in sub_list:
         # makes list of the json files to edit
@@ -97,14 +97,15 @@ def insert_intended_for_fmap(
                     process_fmap_json_files(diff_fmap_files, nii_dwi_files, overwrite)
 
 
-def build_sessions_list(bids_dir, subj, session="", sess_list=None):
+def build_sessions_list(
+    bids_dir: str, subj: str, session: str = "", sess_list: list[str] | None = None
+):
     subj_path = f"{bids_dir}/sub-{subj}"
     subj_sub_dirs = os.listdir(subj_path)
 
-    # If a session is provided, only process that session.
-    # If the includesess list is not empty, cocatenate all session
-    # suffixes with "ses-" prefix for the file path.
-    # Otherwise, include all sessions for this subject
+    # If a session is provided, only process that session. If the includesess list is not empty,
+    # concatenate all session suffixes with "ses-" prefix for the file path. Otherwise, include
+    # all sessions for this subject
     if session != "":
         sessions = ["ses-" + session]
     elif sess_list is not None:
@@ -133,7 +134,15 @@ def ensure_json_field(json_path, field, default):
         log_info(f"Error processing {json_path}: {e}")
 
 
-def append_phase_units_field(bids_dir, sub_list=None, session="", sess_list=None):
+def append_phase_units_field(
+    bids_dir: str,
+    sub_list: list[str] | None = None,
+    session: str = "",
+    sess_list: list[str] | None = None,
+):
+    if not sub_list:
+        return
+
     for subj in sub_list:
         # makes list of the sessions to process
         sessions = build_sessions_list(bids_dir, subj, session, sess_list)
@@ -154,17 +163,23 @@ def append_phase_units_field(bids_dir, sub_list=None, session="", sess_list=None
                 ]
 
                 for path in json_files:
-                    # Phase images must have units "rad" or "arbitrary"
-                    # (defaulting to "arbitrary" here)
+                    # Phase images must have units "rad" or "arbitrary" (defaults to "arbitrary")
                     ensure_json_field(path, "Units", "arbitrary")
 
 
-def remove_func_acquisition_duration_field(bids_dir, sub_list=None, session="", sess_list=None):
+def remove_func_acquisition_duration_field(
+    bids_dir: str,
+    sub_list: list[str] | None = None,
+    session: str = "",
+    sess_list: list[str] | None = None,
+):
     """Remove AcquisitionDuration from func jsons if RepetitionTime is defined"""
+
+    if not sub_list:
+        return
 
     for subj in sub_list:
         # makes list of the json files to edit
-
         sessions = build_sessions_list(bids_dir, subj, session, sess_list)
 
         _logger.info(f"List of sessions sub-directories {sessions}")
@@ -209,7 +224,12 @@ def remove_func_acquisition_duration_field(bids_dir, sub_list=None, session="", 
                     rj.close()
 
 
-def correct_for_bids_schema_validator(bids_dir, sub_list=None, session="", sess_list=None):
+def correct_for_bids_schema_validator(
+    bids_dir: str,
+    sub_list: list[str] | None = None,
+    session: str = "",
+    sess_list: list[str] | None = None,
+):
     if sub_list is None:
         sub_list = [x.removeprefix("sub-") for x in os.listdir(bids_dir) if x.startswith("sub-")]
 
@@ -217,7 +237,7 @@ def correct_for_bids_schema_validator(bids_dir, sub_list=None, session="", sess_
     append_phase_units_field(bids_dir, sub_list, session, sess_list)
 
 
-# Extract aquisition token from filename
+# Extract acquisition token from filename
 def get_acquisition_tag(bids_tokens: list):
     for token in bids_tokens:
         if token.__contains__("acq"):
@@ -235,14 +255,11 @@ def log_info(msg):
 
 # Insert IntendedFor attribute into json fieldmap file.
 def insert_intendedfor_scans(fmap: str, nii_files: list, overwrite: bool):
-    # Open the json files ('r' for read only) as a dictionary
-    # Adds the Intended for key if IntendeFor does not exist
-    # as a property. Then, add the func files to the key value
-    #
-    # The f.close is a duplication.
-    # f can only be used inside the with "loop"
-    # we open the file again to write only and
-    # dump the dictionary to the files
+    # Open the json files ('r' for read only) as a dictionary Adds the Intended for key if
+    # IntendedFor does not exist as a property. Then, add the func files to the key value.
+
+    # The f.close is a duplication. f can only be used inside the with "loop" we open the file again
+    # to write only and dump the dictionary to the files
     os.chmod(fmap, 0o664)
     with open(fmap, "r") as rf:
         _logger.info(f"Processing file {rf.name}")
@@ -257,24 +274,22 @@ def insert_intendedfor_scans(fmap: str, nii_files: list, overwrite: bool):
 
 
 def process_fmap_json_files(fmap_files: list, nii_files: list, overwrite: bool):
-    # Validates matching acquisition tags before adding
-    # to field map's IntendedFor attribute. If there exists
-    # multiplate scans with varying acquisition tags, log
-    # a warning for the user and stop file processing.
+    # Validates matching acquisition tags before adding to field map's IntendedFor attribute.
+    # If there exists multiple scans with varying acquisition tags, log a warning for the user
+    # and stop file processing.
     if len(fmap_files):
-        if check_fmap_acquistion_tags(fmap_files):
+        if check_fmap_acquisition_tags(fmap_files):
             for fmap in fmap_files:
                 insert_intendedfor_scans(fmap, nii_files, overwrite)
 
 
 # Verify all acquisition tags of a given list match.
-# TODO: Fix misspelled word
-def check_fmap_acquistion_tags(fieldmaps: list):
+def check_fmap_acquisition_tags(fieldmaps: list):
     for fmap in fieldmaps:
         acq_tag = get_acquisition_tag(fieldmaps[0].split("_"))
         if acq_tag != get_acquisition_tag(fmap.split("_")):
             _logger.warning(
-                "Multiple Field Maps With Diferring Acquisition Tags."
+                "Multiple Field Maps With Differing Acquisition Tags."
                 "Resolve FMAP IntendedFor Ambiguities."
             )
 
@@ -292,7 +307,7 @@ def path_string_preprocess(proj: str, subj: str, sess: str):
     return proj, subj, sess
 
 
-def prepare_path_prefixes(project, subject, session):
+def prepare_path_prefixes(project: str, subject: str, session: str):
     # get PI from project name
     pi_prefix = project.split("_")[0]
 
@@ -413,7 +428,7 @@ def bidsmap_scans(scans, bidsmap=None):
     return desired_scans
 
 
-def handle_scanner_exceptions(match):
+def handle_scanner_exceptions(match: str) -> str:
     # T1W and T2W need to be upper case
     match = match.replace("t1w", "T1w")
     match = match.replace("t2w", "T2w")
@@ -459,28 +474,31 @@ def add_rec_refaced_entity(series_description: str, resource_label: str) -> str:
     return "_".join(tokens)
 
 
-def add_magphase_part_entity(allscans, filename, series_description):
+def add_magphase_part_entity(all_scans, filename, series_description):
     # heudiconv/reproin do this automatically if magnitude and phase
     # data are included in a single series, but we have to do it manually
     # if the scanner exports them in separate series
 
     # find all scan names, excluding any fieldmaps
-    scannames = []
-    for s in allscans:
+    scan_names = []
+    for s in all_scans:
         if "fmap_" not in s[1]:
-            scannames.append(s[1])
+            scan_names.append(s[1])
     # look for any duplicated series descriptions with exactly two duplicates
-    duplicates = [item for item in set(scannames) if scannames.count(item) == 2]
+    duplicates = [item for item in set(scan_names) if scan_names.count(item) == 2]
 
-    # append _part-mag or part-phase if the image type field in the DICOM indicates
-    # that datatype
+    # append _part-mag or part-phase if the image type field in the DICOM indicates that datatype
     if series_description in duplicates:
         dup_dataset = pydicom.dcmread(filename)
-        if "P" in dup_dataset.data_element("ImageType").value:
-            series_description = series_description + "_part-phase"
-        elif "M" in dup_dataset.data_element("ImageType").value:
-            series_description = series_description + "_part-mag"
+        image_type = dup_dataset.ImageType if "ImageType" in dup_dataset else None
 
+        if image_type is not None:
+            if "P" in image_type:
+                series_description = series_description + "_part-phase"
+            elif "M" in image_type:
+                series_description = series_description + "_part-mag"
+        else:
+            _logger.warning("ImageType is missing in dataset")
     return series_description
 
 
@@ -489,8 +507,8 @@ def bidsify_dicom_headers(filename, series_description):
 
     dataset = pydicom.dcmread(filename)
 
-    protocol_header = dataset.data_element("ProtocolName").value
-    seriesdesc_header = dataset.data_element("SeriesDescription").value
+    protocol_header = dataset.ProtocolName
+    seriesdesc_header = dataset.SeriesDescription
     if protocol_header != series_description:
         warnings.warn(
             f"Changed DICOM HEADER[ProtocolName and SeriesDescription]: \
@@ -501,11 +519,11 @@ def bidsify_dicom_headers(filename, series_description):
         # within series_description. To avoid redundant derivative tagging
         # for SBRef, skip assigning series_description to DICOM ProtocolName.
         if series_description.__contains__("SBRef"):
-            dataset.data_element("ProtocolName").value = series_description.replace("_SBRef", "")
-            dataset.data_element("SeriesDescription").value = series_description
+            dataset.ProtocolName = series_description.replace("_SBRef", "")
+            dataset.SeriesDescription = series_description
         else:
-            dataset.data_element("ProtocolName").value = series_description
-            dataset.data_element("SeriesDescription").value = series_description
+            dataset.ProtocolName = series_description
+            dataset.SeriesDescription = series_description
 
         dataset.save_as(filename)
 
@@ -616,7 +634,6 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                 continue
 
             bids_scan_dir = sequence_dir.path
-
             with os.scandir(bids_scan_dir) as sequence_dirs:
                 dicom_files = sorted(
                     [
@@ -637,8 +654,7 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                     first_dicom = read_dicom_header(os.path.join(bids_scan_dir, dicom_files[0]))
 
                     # Frame count validation only applies to enhanced DICOMs with
-                    # per-frame functional group information.
-                    if not hasattr(first_dicom, "PerFrameFunctionalGroupsSequence"):
+                    if "PerFrameFunctionalGroupsSequence" not in first_dicom:
                         _logger.debug(
                             f"Skipping frame count validation for {sequence_dir.name}: "
                             "no PerFrameFunctionalGroupsSequence"
@@ -675,8 +691,8 @@ def validate_frame_counts(bids_session_dir: str) -> None:
                         dicom_files[i] for i, n in enumerate(volume_temporal_idx) if n in bad_vols
                     ]
 
-                    for dcmfile in dicoms_to_drop:
-                        partial_file_path = os.path.join(bids_scan_dir, dcmfile)
+                    for dcm_file in dicoms_to_drop:
+                        partial_file_path = os.path.join(bids_scan_dir, dcm_file)
 
                         if os.path.exists(partial_file_path):
                             _logger.info(
@@ -802,7 +818,7 @@ def assign_bids_name(
 
             # Download DICOMs
             _logger.info("Downloading files")
-            dicomFileList = list(dicomFileDict.items())
+            dicomFileList = list(dicomFileDict.items()) if dicomFileDict else []
             (name, pathDict) = dicomFileList[0]
             download(connection, name, pathDict)
 

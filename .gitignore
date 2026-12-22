@@ -1,10 +1,5 @@
-# vscode
+# IDE
 .vscode
-.DS_Store
-*/.DS_Store
-
-# tests results
-xnat2bids/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -39,39 +34,23 @@ MANIFEST
 *.manifest
 *.spec
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
-.pytest_cache/
-
 # Translations
 *.mo
 *.pot
 
-# Django stuff:
+# Django
 *.log
 local_settings.py
 db.sqlite3
 
-# Flask stuff:
+# Flask
 instance/
 .webassets-cache
 
-# Scrapy stuff:
+# Scrapy
 .scrapy
 
-# Sphinx documentation
+# Sphinx
 docs/_build/
 
 # PyBuilder
@@ -86,6 +65,13 @@ celerybeat-schedule
 # SageMath parsed files
 *.sage.py
 
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
 # Environments
 .env
 .venv
@@ -95,18 +81,27 @@ ENV/
 env.bak/
 venv.bak/
 
-# Spyder project settings
-.spyderproject
-.spyproject
-
-# Rope project settings
-.ropeproject
-
-# zensical documentation
+# Documentation
 /site
 
-# mypy
-.mypy_cache/
+# Testing
+xnat2bids/
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
 
-# tmp directory
+# Logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Misc.
 tmp/
+.DS_Store
+*/.DS_Store

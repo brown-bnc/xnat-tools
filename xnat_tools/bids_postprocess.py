@@ -1,6 +1,5 @@
 import logging
 import os
-from typing import List
 
 import typer
 
@@ -31,25 +30,25 @@ def bids_postprocess(
     session: str = typer.Option(
         "", help="XNAT Session ID, that is the Accession # for an experiment."
     ),
-    includesess: List[str] = typer.Option(
+    includesess: list[str] = typer.Option(
         [],
         "-n",
         "--includesess",
         help="Include this session only, this flag can be specified multiple time",
     ),
-    includesubj: List[str] = typer.Option(
+    includesubj: list[str] = typer.Option(
         [],
         "-i",
         "--includesubj",
         help="Include this participant only, this flag can be specified multiple times",
     ),
-    skipsubj: List[str] = typer.Option(
+    skipsubj: list[str] = typer.Option(
         [],
         "-s",
         "--skipsubj",
         help="Skip this participant, this flag can be specified multiple times",
     ),
-    skipsess: List[str] = typer.Option(
+    skipsess: list[str] = typer.Option(
         [],
         "-k",
         "--skipsess",
