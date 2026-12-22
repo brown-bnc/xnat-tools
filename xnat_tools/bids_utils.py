@@ -495,7 +495,7 @@ def add_magphase_part_entity(all_scans, filename, series_description):
     # append _part-mag or part-phase if the image type field in the DICOM indicates that datatype
     if series_description in duplicates:
         dup_dataset = pydicom.dcmread(filename)
-        image_type = dup_dataset.ImageType
+        image_type = dup_dataset.ImageType if "ImageType" in dup_dataset else None
 
         if image_type is not None:
             if "P" in image_type:
