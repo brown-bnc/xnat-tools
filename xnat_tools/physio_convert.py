@@ -130,7 +130,12 @@ def physio_convert(
 
             # read in dicom and save out a .xml
             pmudicom = dcmread(pmu_dicoms[0])
-            pmucomp = pmudicom[0x7FE1, 0x1010].value
+            pmucomp_elem = pmudicom[0x7FE1, 0x1010]
+            if pmucomp_elem is not None:
+                pmucomp = pmucomp_elem.value
+            else:
+                raise ValueError("pmucomp element is missing")
+
             cnksz = min(1024, len(pmucomp))
             decmps = []
             dcmpoj = decompressobj(16 + MAX_WBITS)
